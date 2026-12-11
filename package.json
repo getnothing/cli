@@ -10,7 +10,7 @@
     "registry",
     "shadcn"
   ],
-  "homepage": "https://getnothing.github.io/cli/",
+  "homepage": "https://cli.getnothing.dev/",
   "bugs": "https://github.com/getnothing/cli/issues",
   "license": "MIT",
   "author": "Théo BIET",

@@ -6,7 +6,7 @@ order: 0
 ---
 
 `nothing` is the command line of [getnothing](https://github.com/getnothing). It copies
-[nothing ui](https://getnothing.github.io/ui/) components into your project as **source you own**, applies a theme from
+[nothing ui](https://ui.getnothing.dev/) components into your project as **source you own**, applies a theme from
 one file, and updates installed components without losing your local edits.
 
 ```sh
@@ -21,7 +21,7 @@ npx @getnothing/cli add button dialog
 
 ## How it works
 
-The CLI reads the [nothing ui registry](https://getnothing.github.io/ui/r/index.json), a URL or a local directory. It
+The CLI reads the [nothing ui registry](https://ui.getnothing.dev/r/index.json), a URL or a local directory. It
 resolves everything you ask for and everything that needs (components, primitives, utilities), plans every file before
 writing any, and records the SHA-256 of what it wrote in [`nothing.json`](./configuration.mdx). Comparing that hash
 with your file and with the registry tells it whether you, upstream, or both changed a file.

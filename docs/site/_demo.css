@@ -1,0 +1,146 @@
+@layer nothing.docs {
+  .cli-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nt-space-5);
+  }
+
+  .cli-demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nt-space-4);
+  }
+
+  .cli-demo-controls > :first-child {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cli-demo-controls .nt-tabs-list {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cli-demo-controls .nt-tabs-trigger,
+  .cli-demo-pre {
+    font-family: var(--nt-font-family-mono);
+  }
+
+  .cli-demo-edit {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+    font-size: var(--nt-text-sm);
+  }
+
+  .cli-demo-edit label {
+    font-family: var(--nt-font-family-mono);
+  }
+
+  /* The terminal: a title bar, then the screen of the selected command. */
+  .cli-demo-terminal {
+    display: grid;
+    min-width: 0;
+    border: var(--nt-border-width) solid var(--nt-border);
+    border-radius: var(--nt-radius-surface);
+    background: var(--nt-surface-subtle);
+  }
+
+  .cli-demo-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+    min-width: 0;
+    padding: var(--nt-space-1-5) var(--nt-space-2) var(--nt-space-1-5) var(--nt-space-3);
+    border-bottom: var(--nt-border-width) solid var(--nt-border);
+  }
+
+  .cli-demo-project {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--nt-text-muted);
+    font-size: var(--nt-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cli-demo-bar .nt-icon-button {
+    margin-inline-start: auto;
+  }
+
+  /* Same height for every command, so switching never moves the page; long output scrolls. */
+  .cli-demo-screen {
+    overflow: auto;
+    height: 18rem;
+    padding: var(--nt-space-3) var(--nt-space-4);
+    border-radius: 0 0 var(--nt-radius-surface) var(--nt-radius-surface);
+    scrollbar-width: thin;
+  }
+
+  .cli-demo-screen:focus-visible {
+    outline: var(--nt-focus-ring-width) solid var(--nt-focus-ring-color);
+    outline-offset: calc(var(--nt-focus-ring-width) * -1);
+  }
+
+  .cli-demo-pre {
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    color: var(--nt-text);
+    font-size: 0.75rem;
+    font-variation-settings: 'MONO' 1;
+    line-height: 1.55;
+    white-space: pre;
+  }
+
+  .cli-demo-prompt {
+    color: var(--nt-text-muted);
+    user-select: none;
+  }
+
+  .cli-demo-caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    vertical-align: text-bottom;
+    background: currentColor;
+  }
+
+  .cli-demo-pre [data-tone='b'] {
+    font-weight: var(--nt-weight-bold);
+  }
+
+  .cli-demo-pre [data-tone='d'] {
+    color: var(--nt-text-muted);
+  }
+
+  .cli-demo-pre [data-tone='g'] {
+    color: var(--nt-success-text);
+  }
+
+  .cli-demo-pre [data-tone='y'] {
+    color: var(--nt-warning-text);
+  }
+
+  .cli-demo-pre [data-tone='r'] {
+    color: var(--nt-danger-text);
+  }
+
+  .cli-demo .nd-readout {
+    margin: 0;
+  }
+
+  .cli-demo .nd-readout dd {
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+
+  @media (forced-colors: active) {
+    .cli-demo-caret {
+      background: CanvasText;
+    }
+  }
+}

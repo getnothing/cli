@@ -1,4 +1,39 @@
-# nothing cli
+<div align="center">
+  <img src=".github/logo.svg" width="96" alt="nothing cli" />
+  <h1>nothing cli</h1>
+  <p><strong>Copy nothing ui components into your project as source you own.</strong></p>
+  <p>Install, theme and update components from the registry without losing your local edits.</p>
+  <p><a href="https://getnothing.github.io/cli/">Website</a> · <a href="https://getnothing.github.io/cli/">Docs</a> · <a href="CHANGELOG.md">Changelog</a></p>
+
+[![Release](https://img.shields.io/github/v/release/getnothing/cli?color=0e5a85)](https://github.com/getnothing/cli/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
+[![CI](https://github.com/getnothing/cli/actions/workflows/ci.yml/badge.svg)](https://github.com/getnothing/cli/actions/workflows/ci.yml)
+[![Built by AI](https://img.shields.io/badge/built%20by-AI%20agents-8ccfe8)](#-built-by-ai)
+
+</div>
+
+> [!NOTE]
+> Early development: 0.x. Run it with `npx @getnothing/cli`; releases are on the
+> [releases page](https://github.com/getnothing/cli/releases). Part of [getnothing](https://github.com/getnothing).
+
+## 📖 Table of Contents
+
+- [✨ What it is](#-what-it-is)
+- [⚙️ How it works](#%EF%B8%8F-how-it-works)
+- [💾 Install](#-install)
+- [🚀 Usage](#-usage)
+- [📟 Commands](#-commands)
+- [🗒️ nothing.json](#%EF%B8%8F-nothingjson)
+- [🔄 Updates and local edits](#-updates-and-local-edits)
+- [📡 Offline and local registries](#-offline-and-local-registries)
+- [🛠️ Build from source](#%EF%B8%8F-build-from-source)
+- [📂 Project layout](#-project-layout)
+- [🤖 Built by AI](#-built-by-ai)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
+- [⭐ Star History](#-star-history)
+
+## ✨ What it is
 
 `nothing`, the command line of [getnothing](https://github.com/getnothing). Copy [nothing ui](https://github.com/getnothing/ui)
 components into your project as **source you own**, apply a theme from one file, and update installed components
@@ -9,7 +44,14 @@ without losing your local edits.
   pass `--force`.
 - **Works offline.** The registry can be a local directory.
 
-## Install
+## ⚙️ How it works
+
+The CLI reads the [nothing ui registry](https://getnothing.github.io/ui/r/index.json) (a URL or a local directory),
+resolves the transitive closure of what you ask for (components, primitives, utilities), plans every file before
+writing any, and records the SHA-256 of what it wrote in `nothing.json`. Comparing that hash with your file and with
+the registry tells it whether you, upstream, or both changed a file.
+
+## 💾 Install
 
 ```sh
 npx @getnothing/cli init       # no install needed
@@ -18,7 +60,7 @@ pnpm add -D @getnothing/cli    # or add it to the project: the binary is `nothin
 
 Requires Node 22 or newer.
 
-## Quick start
+## 🚀 Usage
 
 ```sh
 nothing init                   # detect the project, write nothing.json
@@ -37,7 +79,7 @@ src/components/ui/
 └── utils/cx.ts
 ```
 
-## Commands
+## 📟 Commands
 
 ### `nothing init`
 
@@ -122,7 +164,7 @@ nothing theme apply editorial
 Exit codes: `0` success, `1` a problem with your input or project (conflicts, unknown component, missing
 `nothing.json`), `2` an unexpected failure.
 
-## `nothing.json`
+## 🗒️ nothing.json
 
 ```json
 {
@@ -148,7 +190,7 @@ Exit codes: `0` success, `1` a problem with your input or project (conflicts, un
 | `installed`     | Registry path to the SHA-256 of the content the CLI last wrote. Commit it           |
 | `items`         | Registry ids installed, so `diff` knows what to compare                             |
 
-## Updates and local edits
+## 🔄 Updates and local edits
 
 Files are yours: edit them freely. The recorded hash tells the CLI what it last wrote, so it can tell your edits
 from upstream changes.
@@ -158,7 +200,7 @@ from upstream changes.
 3. If a file changed on both sides, `add` stops before writing anything. Read `nothing diff <component> --patch`,
    apply the upstream changes by hand (or copy your edits aside), then run `nothing add <component> --force`.
 
-## Offline and local registries
+## 📡 Offline and local registries
 
 Build the registry from a checkout of nothing ui and point `--registry` at it, or store the path in `nothing.json`:
 
@@ -170,16 +212,49 @@ nothing --registry ../ui/registry/dist/public add button
 A directory is accepted either as the site root (containing `r/`) or as the `r/` directory itself. The URL forms
 `https://host/ui`, `https://host/ui/r` and `https://host/ui/r/index.json` are equivalent.
 
-## Development
+## 🛠️ Build from source
+
+This repository is the `packages/cli` submodule of [getnothing/monorepo](https://github.com/getnothing/monorepo); work
+from the monorepo root (Node 26, pnpm 12).
 
 ```sh
+git clone https://github.com/getnothing/monorepo.git getnothing && cd getnothing
+git submodule update --init packages/cli
 pnpm install
-pnpm --filter @getnothing/cli check-types test build
+pnpm --filter @getnothing/cli build
+pnpm --filter @getnothing/cli test
 ```
 
 The end-to-end tests run `init`, `add` and `diff` against a temporary project and a generated registry; when the
 nothing ui registry is built next to this repository they also run against it.
 
-## License
+## 📂 Project layout
 
-MIT
+```text
+cli/
+├── src/
+│   ├── main.ts, cli.ts     entry point and argument parsing
+│   ├── commands/           init, add, diff, list, search, theme
+│   ├── closure.ts, plan.ts dependency resolution and the write plan
+│   ├── hash.ts, diff.ts    hashes and the three-way comparison
+│   └── detect.ts, pm.ts    project and package-manager detection
+└── tests/                  unit and end-to-end tests
+```
+
+## 🤖 Built by AI
+
+nothing cli is written by AI coding agents ([Claude Code](https://claude.com/claude-code)) directed and reviewed by the
+getnothing maintainer. Every change goes through a pull request, tests and CI.
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Commits follow [gitmoji](https://gitmoji.dev) (`✨ add the thing`), one logical
+change per pull request, tests included; a change to the package carries a changeset.
+
+## 📄 License
+
+[MIT](LICENSE)
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=getnothing/cli&type=Date)](https://star-history.com/#getnothing/cli&Date)

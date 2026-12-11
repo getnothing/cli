@@ -1,0 +1,9 @@
+{
+  "name": "@getnothing/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The nothing command line: add nothing ui components to a project as source, apply themes, and keep them up to date.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/getnothing/cli.git" }
+}

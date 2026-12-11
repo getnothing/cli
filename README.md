@@ -60,7 +60,7 @@ npx @getnothing/cli init       # no install needed
 pnpm add -D @getnothing/cli    # or add it to the project: the binary is `nothing`
 ```
 
-Requires Node 22 or newer.
+Requires Node 26 or newer.
 
 ## 🚀 Usage
 

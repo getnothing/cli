@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import type { NothingConfig } from './types.ts';
 
 export const CONFIG_FILE = 'nothing.json';
-export const CONFIG_SCHEMA = 'https://getnothing.github.io/cli/schema.json';
+export const CONFIG_SCHEMA = 'https://cli.getnothing.dev/schema.json';
 
 export class CliError extends Error {}
 

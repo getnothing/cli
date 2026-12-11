@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { itemFileName, resolveClosure } from '../src/closure.ts';
+import { CONFIG_SCHEMA } from '../src/config.ts';
 import { detectAlias, detectPackageManager, parseJsonc, rangeAllows } from '../src/detect.ts';
 import { diffLines, unifiedDiff } from '../src/diff.ts';
 import { sha256 } from '../src/hash.ts';
 import { classifyFile, planFile } from '../src/plan.ts';
 import { searchComponents } from '../src/search.ts';
-import { assertSafePath, resolveRegistryBase } from '../src/source.ts';
+import { DEFAULT_REGISTRY, assertSafePath, resolveRegistryBase } from '../src/source.ts';
 import { fixtureItems, item, tempDir, writeProject } from './helpers.ts';
 
 describe('closure', () => {
@@ -141,6 +142,12 @@ describe('registry location', () => {
     ]) {
       expect(resolveRegistryBase(input, '/tmp')).toBe('https://x.dev/ui/r');
     }
+  });
+
+  it('defaults to the nothing ui site on getnothing.dev', () => {
+    expect(DEFAULT_REGISTRY).toBe('https://ui.getnothing.dev');
+    expect(resolveRegistryBase(DEFAULT_REGISTRY, '/tmp')).toBe('https://ui.getnothing.dev/r');
+    expect(CONFIG_SCHEMA).toBe('https://cli.getnothing.dev/schema.json');
   });
 
   it('rejects unsafe file paths', () => {

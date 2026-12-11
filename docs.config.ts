@@ -65,6 +65,6 @@ export default {
     { label: 'Commands', href: '/commands/init/' },
   ],
   changelog: 'CHANGELOG.md',
-  // The JSON schema that `nothing.json` points at: https://getnothing.github.io/cli/schema.json
+  // The JSON schema that `nothing.json` points at: https://cli.getnothing.dev/schema.json
   static: [{ from: 'docs/static', to: '.' }],
 } satisfies DocsConfig;

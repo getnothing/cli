@@ -41,7 +41,7 @@ export default {
       },
       {
         title: 'Zero runtime dependencies',
-        description: 'Only Node built-ins: node:util, fetch, node:crypto and node:readline. Node 22 or later.',
+        description: 'Only Node built-ins: node:util, fetch, node:crypto and node:readline. Node 26 or later.',
         icon: 'package',
       },
       {
@@ -56,7 +56,7 @@ export default {
       { label: 'Options', value: '10' },
       { label: 'Exit codes', value: '3' },
       { label: 'Runtime dependencies', value: '0' },
-      { label: 'Node', value: '22+' },
+      { label: 'Node', value: '26+' },
       { label: 'Licence', value: 'MIT' },
     ],
   },
@@ -65,6 +65,6 @@ export default {
     { label: 'Commands', href: '/commands/init/' },
   ],
   changelog: 'CHANGELOG.md',
-  // The JSON schema that `nothing.json` points at: https://getnothing.github.io/cli/schema.json
+  // The JSON schema that `nothing.json` points at: https://cli.getnothing.dev/schema.json
   static: [{ from: 'docs/static', to: '.' }],
 } satisfies DocsConfig;

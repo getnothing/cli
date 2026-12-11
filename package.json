@@ -1,6 +1,6 @@
 {
   "name": "@getnothing/cli",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "The nothing command line: add nothing ui components to a project as source, apply themes, and keep them up to date.",
   "keywords": [
     "cli",
@@ -10,7 +10,7 @@
     "registry",
     "shadcn"
   ],
-  "homepage": "https://getnothing.github.io/cli/",
+  "homepage": "https://cli.getnothing.dev/",
   "bugs": "https://github.com/getnothing/cli/issues",
   "license": "MIT",
   "author": "Théo BIET",
@@ -40,10 +40,10 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
-    "@getnothing/docs": "^0.1.4",
-    "@getnothing/oxfmt": "^0.1.0",
-    "@getnothing/oxlint": "^0.1.0",
-    "@getnothing/typescript": "^0.1.0",
+    "@getnothing/docs": ">=0.2.0 <1",
+    "@getnothing/oxfmt": ">=0.1.0 <1",
+    "@getnothing/oxlint": ">=0.1.0 <1",
+    "@getnothing/typescript": ">=0.1.0 <1",
     "@types/node": "^26.6.12",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
@@ -52,7 +52,7 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "packageManager": "pnpm@12.16.1"
 }

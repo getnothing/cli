@@ -3,7 +3,7 @@
   <h1>nothing cli</h1>
   <p><strong>Copy nothing ui components into your project as source you own.</strong></p>
   <p>Install, theme and update components from the registry without losing your local edits.</p>
-  <p><a href="https://getnothing.github.io/cli/">Website</a> · <a href="https://getnothing.github.io/cli/getting-started/">Docs</a> · <a href="https://getnothing.github.io/cli/changelog/">Changelog</a></p>
+  <p><a href="https://cli.getnothing.dev/">Website</a> · <a href="https://cli.getnothing.dev/getting-started/">Docs</a> · <a href="https://cli.getnothing.dev/changelog/">Changelog</a></p>
 
 [![Release](https://img.shields.io/github/v/release/getnothing/cli?color=0e5a85)](https://github.com/getnothing/cli/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
@@ -48,7 +48,7 @@ without losing your local edits.
 
 ## ⚙️ How it works
 
-The CLI reads the [nothing ui registry](https://getnothing.github.io/ui/r/index.json) (a URL or a local directory),
+The CLI reads the [nothing ui registry](https://ui.getnothing.dev/r/index.json) (a URL or a local directory),
 resolves the transitive closure of what you ask for (components, primitives, utilities), plans every file before
 writing any, and records the SHA-256 of what it wrote in `nothing.json`. Comparing that hash with your file and with
 the registry tells it whether you, upstream, or both changed a file.
@@ -60,7 +60,7 @@ npx @getnothing/cli init       # no install needed
 pnpm add -D @getnothing/cli    # or add it to the project: the binary is `nothing`
 ```
 
-Requires Node 22 or newer.
+Requires Node 26 or newer.
 
 ## 🚀 Usage
 
@@ -185,17 +185,17 @@ nothing theme apply editorial
 
 ### Global options
 
-| Option                        | Description                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------------- |
-| `--registry <url\|path>`      | Registry location. A URL or a local directory. Default `https://getnothing.github.io/ui` |
-| `--cwd <dir>`                 | Run as if started in `<dir>`                                                             |
-| `-y, --yes`                   | `init`: accept the defaults                                                              |
-| `--force`                     | `init`: overwrite `nothing.json`; `add`, `eject`: overwrite modified files               |
-| `--no-install`                | `add`, `eject`, `update`: do not run the package manager                                 |
-| `--patch`, `--json`           | `diff`, `list`, `search`, `update` output modes                                          |
-| `--write`, `--accept`         | `update`: apply the changes / record the new origin after a manual merge                 |
-| `--out <path>`                | `theme apply`: stylesheet path; `update`: where to write the patch                       |
-| `-h, --help`, `-v, --version` |                                                                                          |
+| Option                        | Description                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `--registry <url\|path>`      | Registry location. A URL or a local directory. Default `https://ui.getnothing.dev` |
+| `--cwd <dir>`                 | Run as if started in `<dir>`                                                       |
+| `-y, --yes`                   | `init`: accept the defaults                                                        |
+| `--force`                     | `init`: overwrite `nothing.json`; `add`, `eject`: overwrite modified files         |
+| `--no-install`                | `add`, `eject`, `update`: do not run the package manager                           |
+| `--patch`, `--json`           | `diff`, `list`, `search`, `update` output modes                                    |
+| `--write`, `--accept`         | `update`: apply the changes / record the new origin after a manual merge           |
+| `--out <path>`                | `theme apply`: stylesheet path; `update`: where to write the patch                 |
+| `-h, --help`, `-v, --version` |                                                                                    |
 
 Exit codes: `0` success, `1` a problem with your input or project (conflicts, unknown component, missing
 `nothing.json`), `2` an unexpected failure.
@@ -204,8 +204,8 @@ Exit codes: `0` success, `1` a problem with your input or project (conflicts, un
 
 ```json
 {
-  "$schema": "https://getnothing.github.io/cli/schema.json",
-  "registry": "https://getnothing.github.io/ui",
+  "$schema": "https://cli.getnothing.dev/schema.json",
+  "registry": "https://ui.getnothing.dev",
   "componentsDir": "src/components/ui",
   "aliases": { "components": "@/components/ui", "styles": "@/styles" },
   "theme": "neutral",

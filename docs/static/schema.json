@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getnothing.github.io/cli/schema.json",
+  "$id": "https://cli.getnothing.dev/schema.json",
   "title": "nothing.json",
-  "description": "The project file of the nothing CLI: https://getnothing.github.io/cli/configuration/",
+  "description": "The project file of the nothing CLI: https://cli.getnothing.dev/configuration/",
   "type": "object",
   "required": ["componentsDir"],
   "properties": {
@@ -11,7 +11,7 @@
     },
     "registry": {
       "type": "string",
-      "description": "Where items are read from: a URL or a directory. Empty means https://getnothing.github.io/ui."
+      "description": "Where items are read from: a URL or a directory. Empty means https://ui.getnothing.dev."
     },
     "componentsDir": {
       "type": "string",

@@ -5,7 +5,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { itemFileName } from './closure.ts';
 import type { RegistryIndex, RegistryItem } from './types.ts';
 
-export const DEFAULT_REGISTRY = 'https://getnothing.github.io/ui';
+export const DEFAULT_REGISTRY = 'https://ui.getnothing.dev';
 
 /** Reads documents of a registry, over HTTP or from a local directory. Paths are relative to the `r/` directory. */
 export interface RegistrySource {

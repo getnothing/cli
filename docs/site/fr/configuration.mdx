@@ -1,0 +1,88 @@
+---
+title: nothing.json
+description: Le fichier de projet que la CLI écrit et relit, ses champs, et comment le faire pointer vers un registre local ou hors ligne.
+order: 2
+---
+
+`nothing init` écrit `nothing.json` à la racine du projet. Versionnez-le : c’est grâce aux hash qu’il enregistre que la
+CLI distingue vos modifications des changements en amont.
+
+```json
+{
+  "$schema": "https://cli.getnothing.dev/schema.json",
+  "registry": "https://ui.getnothing.dev",
+  "componentsDir": "src/components/ui",
+  "aliases": { "components": "@/components/ui", "styles": "@/styles" },
+  "theme": "neutral",
+  "installed": {
+    "components/button/button.tsx": "9f86d0818...",
+    "primitives/slot/slot.tsx": "2c26b46b6..."
+  },
+  "items": ["button", "primitive:slot", "util:cx"]
+}
+```
+
+## Champs
+
+| Champ           | Signification                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| `$schema`       | Le [schéma JSON](/schema.json), pour l’autocomplétion dans les éditeurs                              |
+| `registry`      | D’où les éléments sont lus, une URL ou un dossier. `--registry` le remplace le temps d’une exécution |
+| `componentsDir` | Où les fichiers sont écrits, relativement au projet. Obligatoire                                     |
+| `aliases`       | Alias d’import du projet, à titre indicatif : les fichiers copiés utilisent des imports relatifs     |
+| `theme`         | Le dernier thème appliqué                                                                            |
+| `installed`     | Chaque chemin du registre et le SHA-256 du dernier contenu écrit par la CLI                          |
+| `items`         | Identifiants du registre installés, pour que `diff` sache quoi comparer                              |
+| `ejected`       | Composants éjectés avec [`nothing eject`](./commands/eject.mdx), avec leur origine                   |
+
+## Composants éjectés
+
+`nothing eject` ajoute une entrée par composant et conserve l’élément d’origine dans `.nothing/origin/`. Versionnez les
+deux.
+
+```json
+{
+  "ejected": {
+    "dialog": {
+      "package": "@getnothing/ui",
+      "version": "0.11.1",
+      "registry": "https://ui.getnothing.dev",
+      "snapshot": ".nothing/origin/dialog@0.11.1.json",
+      "files": { "components/dialog/dialog.tsx": "1a0616e0d...", "components/dialog/dialog.css": "853c0523f..." },
+      "tests": {},
+      "notice": "components/dialog/NOTICE.md",
+      "noticeHash": "c7ac329b2...",
+      "license": "MIT",
+      "dependencies": [],
+      "linked": ["primitive:dialog", "util:cx"]
+    }
+  }
+}
+```
+
+| Champ          | Signification                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| `package`      | Le paquet d’où provient le code source                                                            |
+| `version`      | La version d’où il a été pris : `nothing diff` compare votre copie avec elle                      |
+| `registry`     | Le registre où il a été lu                                                                        |
+| `snapshot`     | L’élément d’origine, conservé dans le projet car le registre ne sert que sa dernière version      |
+| `files`        | Chaque chemin source et le SHA-256 de son contenu à l’origine                                     |
+| `tests`        | Chaque chemin de test de contrat et son SHA-256, quand le registre publie des tests de contrat    |
+| `notice`       | La notice de licence et d’origine écrite à côté de la copie                                       |
+| `noticeHash`   | SHA-256 de cette notice telle qu’elle a été écrite : `update` la conserve si vous l’avez modifiée |
+| `license`      | Identifiant SPDX de la licence d’origine                                                          |
+| `dependencies` | Paquets npm dont la copie a besoin                                                                |
+| `linked`       | Éléments du registre qu’elle importe, toujours installés et gérés par `add` et `diff`             |
+
+## Registres hors ligne et locaux
+
+Générez le registre depuis un clone de nothing ui et faites pointer `--registry` dessus, ou enregistrez le chemin dans
+`nothing.json` :
+
+```sh
+pnpm --filter @getnothing/ui registry
+nothing --registry ../ui/registry/dist/public add button
+```
+
+Un dossier est accepté soit comme racine du site (qui contient `r/`), soit comme le dossier `r/` lui-même. Les URL
+`https://host/ui`, `https://host/ui/r` et `https://host/ui/r/index.json` sont équivalentes.

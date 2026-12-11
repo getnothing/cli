@@ -1,11 +1,62 @@
 // The home's live demo: pick a command and the terminal replays what the CLI printed when it ran in an example project.
 // Every output line below was captured from `nothing` 0.1.0 run against the published registry, in an example Vite
 // project (React 19, TypeScript, pnpm, a `@/*` path alias). The UI labels it as a replay of that example.
+// The surrounding UI speaks the page's language; commands and CLI output stay as the CLI prints them, in English.
+import { useI18n } from '@getnothing/docs';
 import { ArrowCounterClockwiseIcon } from '@getnothing/icons';
 import { Badge, IconButton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@getnothing/ui';
 import { useEffect, useRef, useState } from 'react';
 
 import './_demo.css';
+
+const en = {
+  command: 'Command',
+  edit: 'Edit button.css',
+  replay: 'Replay',
+  project: 'example Vite project, pnpm',
+  runAgain: 'Run again',
+  filesWritten: 'Files written',
+  exitCode: 'Exit code',
+  /** What each run wrote to disk, for the readout. */
+  written: {
+    none: '0',
+    init: '1 · nothing.json',
+    add: '7 · 6 files, nothing.json',
+    theme: '2 · theme css, nothing.json',
+  },
+};
+type Copy = typeof en;
+const fr: Copy = {
+  command: 'Commande',
+  edit: 'Modifier button.css',
+  replay: 'Enregistrement',
+  project: 'projet Vite d’exemple, pnpm',
+  runAgain: 'Relancer',
+  filesWritten: 'Fichiers écrits',
+  exitCode: 'Code de sortie',
+  written: {
+    none: '0',
+    init: '1 · nothing.json',
+    add: '7 · 6 fichiers, nothing.json',
+    theme: '2 · CSS du thème, nothing.json',
+  },
+};
+const es: Copy = {
+  command: 'Comando',
+  edit: 'Editar button.css',
+  replay: 'Grabación',
+  project: 'proyecto Vite de ejemplo, pnpm',
+  runAgain: 'Volver a ejecutar',
+  filesWritten: 'Archivos escritos',
+  exitCode: 'Código de salida',
+  written: {
+    none: '0',
+    init: '1 · nothing.json',
+    add: '7 · 6 archivos, nothing.json',
+    theme: '2 · CSS del tema, nothing.json',
+  },
+};
+const COPY = { en, fr, es };
 
 /** ANSI styles the CLI paints with on a TTY: bold, dim, green, yellow, red. */
 type Tone = 'b' | 'd' | 'g' | 'y' | 'r';
@@ -15,8 +66,8 @@ type Line = readonly Segment[];
 interface Run {
   command: string;
   lines: readonly Line[];
-  /** What the run wrote to disk, for the readout. */
-  written: string;
+  /** What the run wrote to disk, for the readout: a key of `Copy['written']`. */
+  written: keyof Copy['written'];
   exit: number;
 }
 
@@ -58,7 +109,7 @@ const INIT: Run = {
     ['2. Apply a theme:  nothing theme apply neutral'],
     ['3. Add components: nothing add button'],
   ],
-  written: '1 · nothing.json',
+  written: 'init',
   exit: 0,
 };
 
@@ -70,7 +121,7 @@ const ADD: Run = {
     [['b', 'Done'], ': 6 created, 0 updated, 0 overwritten, 0 unchanged.'],
     STYLES_NOTE,
   ],
-  written: '7 · 6 files, nothing.json',
+  written: 'add',
   exit: 0,
 };
 
@@ -81,7 +132,7 @@ const ADD_REFUSED: Run = {
     [`  ${DIR}/components/button/button.css`],
     ['Run `nothing diff --patch` to review them, or pass --force to overwrite.'],
   ],
-  written: '0',
+  written: 'none',
   exit: 1,
 };
 
@@ -92,7 +143,7 @@ const DIFF: Run = {
     [],
     [['b', '6'], ' file(s) checked, all up to date.'],
   ],
-  written: '0',
+  written: 'none',
   exit: 0,
 };
 
@@ -121,7 +172,7 @@ const DIFF_EDITED: Run = {
     [],
     [['b', '6'], ' file(s) checked, 1 differ.'],
   ],
-  written: '0',
+  written: 'none',
   exit: 0,
 };
 
@@ -196,7 +247,7 @@ const LIST: Run = {
     [],
     ['12 component(s) in @getnothing/ui 0.11.2.'],
   ],
-  written: '0',
+  written: 'none',
   exit: 0,
 };
 
@@ -211,7 +262,7 @@ const THEME: Run = {
     [],
     ['Then select it on the root element: <html data-nt-theme="editorial">'],
   ],
-  written: '2 · theme css, nothing.json',
+  written: 'theme',
   exit: 0,
 };
 
@@ -257,6 +308,7 @@ function Output({ run, tick }: { run: Run; tick: number }) {
 }
 
 export default function Demo() {
+  const copy = COPY[useI18n().locale];
   const [command, setCommand] = useState<Command>('add');
   const [edited, setEdited] = useState(false);
   // Prerendered and before any interaction, the run is finished: the screen is never empty.
@@ -304,7 +356,7 @@ export default function Demo() {
     <Tabs className="cli-demo" value={command} onValueChange={choose} variant="pills" size="sm">
       <div className="cli-demo-controls">
         <div data-nd-part="1">
-          <TabsList aria-label="Command">
+          <TabsList aria-label={copy.command}>
             {COMMANDS.map((name) => (
               <TabsTrigger key={name} value={name}>
                 {name}
@@ -314,17 +366,17 @@ export default function Demo() {
         </div>
         <div data-nd-part="2" className="cli-demo-edit">
           <Switch id="cli-demo-edit" checked={edited} onCheckedChange={edit} size="sm" />
-          <label htmlFor="cli-demo-edit">Edit button.css</label>
+          <label htmlFor="cli-demo-edit">{copy.edit}</label>
         </div>
       </div>
 
       <div className="cli-demo-terminal" data-nd-part="3">
         <div className="cli-demo-bar">
           <Badge variant="soft" tone="neutral" size="sm">
-            Replay
+            {copy.replay}
           </Badge>
-          <span className="cli-demo-project">example Vite project, pnpm</span>
-          <IconButton aria-label="Run again" variant="ghost" tone="neutral" size="sm" onClick={() => replay(run)}>
+          <span className="cli-demo-project">{copy.project}</span>
+          <IconButton aria-label={copy.runAgain} variant="ghost" tone="neutral" size="sm" onClick={() => replay(run)}>
             <ArrowCounterClockwiseIcon />
           </IconButton>
         </div>
@@ -342,15 +394,15 @@ export default function Demo() {
 
       <dl className="nd-readout" data-nd-part="4" aria-live="polite">
         <div>
-          <dt>Command</dt>
+          <dt>{copy.command}</dt>
           <dd>{run.command}</dd>
         </div>
         <div>
-          <dt>Files written</dt>
-          <dd>{running ? '…' : run.written}</dd>
+          <dt>{copy.filesWritten}</dt>
+          <dd>{running ? '…' : copy.written[run.written]}</dd>
         </div>
         <div>
-          <dt>Exit code</dt>
+          <dt>{copy.exitCode}</dt>
           <dd>{running ? '…' : run.exit}</dd>
         </div>
       </dl>

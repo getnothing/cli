@@ -1,0 +1,36 @@
+---
+title: nothing init
+sidebar_label: init
+description: Détectez React, le framework, les chemins TypeScript et le gestionnaire de paquets du projet, puis écrivez nothing.json.
+order: 1
+---
+
+```sh
+nothing init [--yes] [--force] [--registry <url|path>]
+```
+
+Détecte le projet et écrit [`nothing.json`](../configuration.mdx). La commande lit :
+
+- `package.json` : la version de React, Next.js ou Vite, Tailwind CSS v4, TypeScript ;
+- les `paths` de `tsconfig.json`, par exemple `@/*` ;
+- la présence d’un dossier `src/` ;
+- le gestionnaire de paquets, d’après le fichier de verrouillage : pnpm, npm, yarn ou bun.
+
+Dans un terminal, elle demande le dossier des composants et le thème. `--yes` accepte les valeurs par défaut, tout
+comme un shell non interactif. Elle ne modifie **pas** vos fichiers source : elle affiche ce qu’il faut importer.
+
+## Options
+
+| Option                   | Description                                        |
+| ------------------------ | -------------------------------------------------- |
+| `-y, --yes`              | Accepte les valeurs par défaut, sans rien demander |
+| `--force`                | Remplace un `nothing.json` existant                |
+| `--registry <url\|path>` | Enregistre ce registre dans `nothing.json`         |
+
+## Exemples
+
+```sh
+nothing init
+nothing init --yes --registry ../ui/registry/dist/public
+nothing init --force
+```

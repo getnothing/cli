@@ -1,0 +1,62 @@
+---
+title: nothing eject
+sidebar_label: eject
+description: Reprenez définitivement le code source d’un composant, en gardant une trace exacte de sa provenance dans le registre.
+order: 4
+---
+
+```sh
+nothing eject <component> [--no-install] [--force]
+```
+
+`nothing add` copie un composant et le garde synchronisé avec le registre. `nothing eject` le copie **définitivement** :
+les fichiers deviennent les vôtres, `add` ne les réécrit plus jamais, et la CLI enregistre précisément leur provenance
+pour que vous puissiez toujours voir ce que vous avez changé et ce qui a changé en amont.
+
+## Ce qui est écrit
+
+| Quoi                           | Où                                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Sources, styles et types       | `componentsDir/components/<name>/`, comme le ferait `add`                                                 |
+| Tests de contrat               | À côté des sources, quand le registre en publie pour cette version                                        |
+| Notice de licence et d’origine | `componentsDir/components/<name>/NOTICE.md`                                                               |
+| L’élément d’origine            | `.nothing/origin/<name>@<version>.json` : l’élément du registre, exactement tel qu’il a été éjecté        |
+| La trace                       | `nothing.json`, sous `ejected.<name>` : paquet, version, hash des fichiers, dépendances, ce qui reste lié |
+| Ce qui reste lié               | Les primitives et utilitaires qu’il importe : installés par `add`, gérés comme d’habitude                 |
+| Dépendances npm                | Installées avec votre gestionnaire de paquets, sauf avec `--no-install`                                   |
+
+Versionnez `nothing.json` et `.nothing/origin/` : c’est grâce à eux que [`nothing diff`](./diff.mdx) et
+[`nothing update`](./update.mdx) connaissent l’origine. Le registre public ne sert que sa dernière version, l’élément
+d’origine est donc conservé dans le projet ; s’il manque, la CLI se rabat sur le registre si celui-ci sert encore cette
+version exacte, et vérifie ses hash dans tous les cas.
+
+Le registre n’est pas cru sur parole : un chemin de fichier ou de test de contrat qui sortirait du dossier des
+composants, ou un identifiant ou une version qui n’est pas une simple chaîne sans caractères spéciaux (les versions
+suivent strictement semver), arrête la commande avant toute écriture. Un snapshot n’est retenu comme origine que s’il
+contient exactement les fichiers enregistrés, avec leurs hash.
+
+## Rien n’est écrit tant que tout n’est pas planifié
+
+Comme `add`, `eject` planifie d’abord chaque fichier. Un composant déjà installé avec `add` et non modifié est adopté
+tel quel. Un fichier modifié en local arrête la commande avant toute écriture ; `--force` l’écrase.
+
+## Ce qui reste lié à nothing
+
+Seul le dossier propre au composant est éjecté. Les primitives (`primitive:dialog`) et les utilitaires (`util:cx`)
+qu’il importe restent des éléments installés : `nothing diff` et `nothing add` continuent de les gérer, et un
+`nothing add` d’un autre composant qui dépend d’un composant éjecté laisse votre copie telle quelle.
+
+## Options
+
+| Option         | Description                                                             |
+| -------------- | ----------------------------------------------------------------------- |
+| `--no-install` | Ne lance pas le gestionnaire de paquets ; liste les paquets à installer |
+| `--force`      | Écrase les fichiers que vous avez modifiés                              |
+
+## Exemples
+
+```sh
+nothing eject dialog
+nothing diff dialog --patch     # your edits, origin -> local
+nothing update dialog           # upstream changes since the origin, as a diff
+```

@@ -1,0 +1,57 @@
+---
+title: nothing diff
+sidebar_label: diff
+description: Affichez les modifications locales et les changements en amont des fichiers installés, avant de les mettre à jour.
+order: 3
+---
+
+```sh
+nothing diff [component...] [--patch] [--json]
+```
+
+Compare, pour chaque fichier installé, le contenu local, le hash enregistré à l’installation et le contenu du registre.
+Sans composant, la commande vérifie tout ce que liste `nothing.json`.
+
+| État               | Signification                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| `up to date`       | Le fichier local est identique au registre                                                |
+| `modified locally` | Vous l’avez modifié, le registre n’a pas changé                                           |
+| `changed upstream` | Le registre a changé, vous n’y avez pas touché : [`nothing add`](./add.mdx) le met à jour |
+| `both changed`     | Conflit : examinez-le avec `--patch`, puis fusionnez à la main ou utilisez `--force`      |
+| `missing`          | Le fichier a été supprimé                                                                 |
+
+## Composants éjectés
+
+Pour un composant éjecté avec [`nothing eject`](./eject.mdx), `diff` compare votre copie avec l’**origine** enregistrée
+au moment de l’éjection, jamais avec ce que le registre sert aujourd’hui : `--patch` montre vos modifications, de
+l’origine vers le local.
+
+| État                | Signification                          |
+| ------------------- | -------------------------------------- |
+| `ejected, unedited` | Le fichier est identique à son origine |
+| `ejected, edited`   | Vous l’avez modifié                    |
+| `missing`           | Le fichier a été supprimé              |
+
+Quand le registre sert une version plus récente, `diff` le signale ; [`nothing update`](./update.mdx) propose les
+changements.
+
+## Mettre à jour un fichier modifié des deux côtés
+
+1. `nothing diff <component> --patch` affiche un diff unifié, du local vers le registre.
+2. Reportez les changements en amont à la main, ou mettez vos modifications de côté.
+3. `nothing add <component> --force` écrit la version du registre et enregistre son hash.
+
+## Options
+
+| Option    | Description                                      |
+| --------- | ------------------------------------------------ |
+| `--patch` | Affiche un diff unifié de chaque fichier modifié |
+| `--json`  | Sortie lisible par une machine                   |
+
+## Exemples
+
+```sh
+nothing diff
+nothing diff button --patch
+nothing diff --json
+```

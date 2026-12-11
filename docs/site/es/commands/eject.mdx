@@ -1,0 +1,62 @@
+---
+title: nothing eject
+sidebar_label: eject
+description: Quédate para siempre con el código fuente de un componente, con un registro exacto de dónde salió.
+order: 4
+---
+
+```sh
+nothing eject <component> [--no-install] [--force]
+```
+
+`nothing add` copia un componente y lo mantiene al día con el registro. `nothing eject` lo copia **para siempre**: los
+archivos pasan a ser tuyos, `add` no vuelve a escribirlos y la CLI registra exactamente de dónde salieron para que
+siempre puedas ver qué cambiaste tú y qué cambió en upstream.
+
+## Qué escribe
+
+| Qué                        | Dónde                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Fuentes, estilos y tipos   | `componentsDir/components/<name>/`, como haría `add`                                                        |
+| Tests de contrato          | Junto a las fuentes, cuando el registro los publica para esta versión                                       |
+| Aviso de licencia y origen | `componentsDir/components/<name>/NOTICE.md`                                                                 |
+| El elemento de origen      | `.nothing/origin/<name>@<version>.json`: el elemento del registro, tal como era al eyectarlo                |
+| El registro de la eyección | `nothing.json`, en `ejected.<name>`: paquete, versión, hashes de archivos, dependencias, qué sigue enlazado |
+| Lo que sigue enlazado      | Las primitivas y utilidades que importa: las instala `add` y se gestionan como siempre                      |
+| Dependencias de npm        | Se instalan con tu gestor de paquetes, salvo con `--no-install`                                             |
+
+Haz commit de `nothing.json` y `.nothing/origin/`: así es como [`nothing diff`](./diff.mdx) y
+[`nothing update`](./update.mdx) conocen el origen. El registro público solo sirve su última versión, así que el
+elemento de origen se guarda en el proyecto; si falta, la CLI recurre al registro si todavía sirve esa versión exacta, y
+comprueba sus hashes en cualquier caso.
+
+La CLI no se fía ciegamente del registro: una ruta de archivo o de test de contrato que saldría de la carpeta de
+componentes, o un id o una versión que no sea un token simple (las versiones siguen semver de forma estricta), detiene
+el comando antes de escribir nada. Solo se toma un snapshot como origen cuando contiene exactamente los archivos
+registrados con sus hashes.
+
+## No se escribe nada hasta planificarlo todo
+
+Igual que `add`, `eject` planifica primero cada archivo. Un componente que ya instalaste con `add` y no editaste se
+adopta tal cual. Un archivo con cambios locales detiene el comando antes de escribir nada; `--force` lo sobrescribe.
+
+## Qué sigue enlazado a nothing
+
+Solo se eyecta la carpeta propia del componente. Las primitivas (`primitive:dialog`) y las utilidades (`util:cx`) que
+importa siguen siendo elementos instalados: `nothing diff` y `nothing add` siguen gestionándolas, y un `nothing add` de
+otro componente que depende de uno eyectado deja tu copia tal cual.
+
+## Opciones
+
+| Opción         | Descripción                                                               |
+| -------------- | ------------------------------------------------------------------------- |
+| `--no-install` | No ejecuta el gestor de paquetes; lista los paquetes que hay que instalar |
+| `--force`      | Sobrescribe los archivos que editaste                                     |
+
+## Ejemplos
+
+```sh
+nothing eject dialog
+nothing diff dialog --patch     # your edits, origin -> local
+nothing update dialog           # upstream changes since the origin, as a diff
+```

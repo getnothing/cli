@@ -1,0 +1,28 @@
+---
+title: nothing theme apply
+sidebar_label: theme apply
+description: Écrivez la feuille de style d’un thème dans votre projet et affichez la ligne d’import et l’attribut qui l’activent.
+order: 7
+---
+
+```sh
+nothing theme apply <name> [--out <path>]
+```
+
+Récupère `r/themes/<name>.css`, l’écrit dans `--out` (par défaut `src/styles/nothing-theme.css`), enregistre le thème
+dans `nothing.json`, et affiche la ligne d’import et l’attribut à définir :
+
+```sh
+nothing theme apply editorial
+# import './styles/nothing-theme.css';
+# <html data-nt-theme="editorial">
+```
+
+Le registre liste ses thèmes (`neutral`, `neo-brutalist`, `editorial`…) ; un nom inconnu affiche cette liste.
+Découvrez-les sur [la page Thèmes de nothing ui](https://ui.getnothing.dev/theming/).
+
+## Options
+
+| Option         | Description                                           |
+| -------------- | ----------------------------------------------------- |
+| `--out <path>` | Où écrire la feuille de style, relativement au projet |

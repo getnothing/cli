@@ -1,0 +1,37 @@
+---
+title: Visión general
+description: Copia los componentes de nothing ui en tu proyecto como código fuente que es tuyo y actualízalos sin perder tus cambios.
+sidebar_label: Visión general
+order: 0
+---
+
+`nothing` es la línea de comandos de [getnothing](https://github.com/getnothing). Copia los componentes de
+[nothing ui](https://ui.getnothing.dev/) en tu proyecto como **código fuente que es tuyo**, aplica un tema desde un
+solo archivo y actualiza los componentes instalados sin perder tus cambios locales.
+
+```sh
+npx @getnothing/cli init
+npx @getnothing/cli add button dialog
+```
+
+- **Cero dependencias en tiempo de ejecución.** Solo módulos integrados de Node: `node:util`, `fetch`, `node:crypto`,
+  `node:readline`.
+- **Actualizaciones seguras.** Se registra el SHA-256 de cada archivo que escribe; un archivo que hayas editado nunca
+  se sobrescribe, salvo que pases `--force`.
+- **Funciona sin conexión.** El registro puede ser un directorio local.
+
+## Cómo funciona
+
+La CLI lee el [registro de nothing ui](https://ui.getnothing.dev/r/index.json), una URL o un directorio local. Resuelve
+todo lo que pides y todo lo que eso necesita (componentes, primitivas, utilidades), planifica cada archivo antes de
+escribir ninguno y registra el SHA-256 de lo que escribió en [`nothing.json`](./configuration.mdx). Al comparar ese hash
+con tu archivo y con el registro, sabe quién cambió un archivo: tú, upstream o ambos.
+
+Los componentes importan sus primitivas y utilidades con rutas relativas, así que el árbol copiado funciona tal cual:
+
+```text
+src/components/ui/
+├── components/button/{button.tsx,button.css,index.ts}
+├── primitives/slot/slot.tsx
+└── utils/cx.ts
+```

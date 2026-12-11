@@ -1,0 +1,21 @@
+---
+title: nothing list et search
+sidebar_label: list et search
+description: Listez les composants du registre avec leur description, ou recherchez-les par nom et par description.
+order: 6
+---
+
+```sh
+nothing list [--json]
+nothing search <query> [--json]
+```
+
+`list` affiche chaque composant du registre avec sa description. `search` les classe selon leur pertinence pour une
+requête, en comparant les noms et les descriptions. `--json` produit une sortie lisible par une machine, pour les
+scripts.
+
+```sh
+nothing list
+nothing search "date picker"
+nothing search button --json
+```

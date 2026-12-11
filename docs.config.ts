@@ -65,6 +65,11 @@ export default {
   project: 'cli',
   title: 'nothing cli',
   tagline: 'Copy nothing ui components into your project as source you own, and update them without losing your edits.',
+  seo: {
+    title: 'nothing cli — nothing ui components as source you own',
+    description:
+      'A command line that copies nothing ui components and their dependencies into your project, then shows and merges upstream changes without losing your edits.',
+  },
   repo: 'getnothing/cli',
   version: { from: 'package.json' },
   contentDir: 'docs/site',
@@ -82,6 +87,11 @@ export default {
     fr: {
       tagline:
         'Copiez les composants de nothing ui dans votre projet, en code source qui vous appartient, et mettez-les à jour sans perdre vos modifications.',
+      seo: {
+        title: 'nothing cli — les composants nothing ui en code source',
+        description:
+          'Une ligne de commande qui copie les composants de nothing ui et leurs dépendances dans votre projet, puis les met à jour sans perdre vos modifications.',
+      },
       nav: translate(nav, [{ label: 'Documentation' }, { label: 'Commandes' }]),
       home: {
         actions: translate(actions, [{ label: 'Bien démarrer' }, { label: 'Commandes' }]),
@@ -130,6 +140,11 @@ export default {
     es: {
       tagline:
         'Copia los componentes de nothing ui en tu proyecto como código fuente que es tuyo, y actualízalos sin perder tus cambios.',
+      seo: {
+        title: 'nothing cli — componentes de nothing ui como código tuyo',
+        description:
+          'Una línea de comandos que copia los componentes de nothing ui y sus dependencias en tu proyecto, y luego muestra y fusiona los cambios sin perder los tuyos.',
+      },
       nav: translate(nav, [{ label: 'Documentación' }, { label: 'Comandos' }]),
       home: {
         actions: translate(actions, [{ label: 'Empezar' }, { label: 'Comandos' }]),

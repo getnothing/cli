@@ -1,0 +1,28 @@
+---
+title: nothing theme apply
+sidebar_label: theme apply
+description: Write a theme stylesheet and print how to enable it.
+order: 5
+---
+
+```sh
+nothing theme apply <name> [--out <path>]
+```
+
+Fetches `r/themes/<name>.css`, writes it to `--out` (default `src/styles/nothing-theme.css`), records the theme in
+`nothing.json`, and prints the import line and the attribute to set:
+
+```sh
+nothing theme apply editorial
+# import './styles/nothing-theme.css';
+# <html data-nt-theme="editorial">
+```
+
+The registry lists its themes (`neutral`, `neo-brutalist`, `editorial`…); an unknown name lists them. See them in
+[nothing ui's theming page](https://getnothing.github.io/ui/theming/).
+
+## Options
+
+| Option         | Description                                            |
+| -------------- | ------------------------------------------------------ |
+| `--out <path>` | Where to write the stylesheet, relative to the project |

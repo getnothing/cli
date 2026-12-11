@@ -1,0 +1,47 @@
+---
+title: nothing.json
+description: The project file the CLI writes and reads, and how to point it at a local registry.
+order: 2
+---
+
+`nothing init` writes `nothing.json` at the root of the project. Commit it: the hashes it records are how the CLI tells
+your edits from upstream changes.
+
+```json
+{
+  "$schema": "https://getnothing.github.io/cli/schema.json",
+  "registry": "https://getnothing.github.io/ui",
+  "componentsDir": "src/components/ui",
+  "aliases": { "components": "@/components/ui", "styles": "@/styles" },
+  "theme": "neutral",
+  "installed": {
+    "components/button/button.tsx": "9f86d0818...",
+    "primitives/slot/slot.tsx": "2c26b46b6..."
+  },
+  "items": ["button", "primitive:slot", "util:cx"]
+}
+```
+
+## Fields
+
+| Field           | Meaning                                                                                |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `$schema`       | The [JSON schema](/schema.json), for completion in editors                             |
+| `registry`      | Where items are read from, a URL or a directory. `--registry` overrides it for one run |
+| `componentsDir` | Where files are written, relative to the project. Required                             |
+| `aliases`       | Import aliases of the project, informational: copied files use relative imports        |
+| `theme`         | The theme last applied                                                                 |
+| `installed`     | Registry path to the SHA-256 of the content the CLI last wrote                         |
+| `items`         | Registry ids installed, so `diff` knows what to compare                                |
+
+## Offline and local registries
+
+Build the registry from a checkout of nothing ui and point `--registry` at it, or store the path in `nothing.json`:
+
+```sh
+pnpm --filter @getnothing/ui registry
+nothing --registry ../ui/registry/dist/public add button
+```
+
+A directory is accepted either as the site root (containing `r/`) or as the `r/` directory itself. The URLs
+`https://host/ui`, `https://host/ui/r` and `https://host/ui/r/index.json` are equivalent.

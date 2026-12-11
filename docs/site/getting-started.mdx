@@ -1,0 +1,72 @@
+---
+title: Getting started
+description: Run the CLI without installing it, or add it to the project; then init, add and theme.
+order: 1
+---
+
+## Install
+
+Run it without installing anything:
+
+```sh
+npx @getnothing/cli init
+```
+
+Or add it to the project; the binary is `nothing`:
+
+<PackageManagerTabs command="add" args="-D @getnothing/cli" />
+
+It needs Node 22 or newer.
+
+## Quick start
+
+<Steps>
+
+### Set up the project
+
+```sh
+nothing init
+```
+
+[`init`](./commands/init.mdx) detects React, the framework, TypeScript paths and the package manager, then writes
+[`nothing.json`](./configuration.mdx). It never edits your source files.
+
+### Add components
+
+```sh
+nothing add button dialog
+```
+
+[`add`](./commands/add.mdx) copies the components and what they need under `componentsDir`, and installs their npm
+dependencies with your package manager.
+
+### Pick a theme
+
+```sh
+nothing theme apply editorial
+```
+
+[`theme apply`](./commands/theme.mdx) writes the theme stylesheet and prints the import line and attribute to add.
+
+### Keep up to date
+
+```sh
+nothing diff
+nothing add button
+```
+
+[`diff`](./commands/diff.mdx) tells you what changed locally and upstream; `add` updates the files you did not touch.
+
+</Steps>
+
+## Global options
+
+| Option                   | Description                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `--registry <url\|path>` | Registry location. A URL or a local directory. Default `https://getnothing.github.io/ui` |
+| `--cwd <dir>`            | Run as if started in `<dir>`                                                             |
+| `-h, --help`             | Show the help                                                                            |
+| `-v, --version`          | Show the version                                                                         |
+
+Exit codes: `0` success, `1` a problem with your input or project (conflicts, unknown component, missing
+`nothing.json`), `2` an unexpected failure.

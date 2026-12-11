@@ -1,0 +1,60 @@
+---
+title: nothing update
+sidebar_label: update
+description: Proposez sous forme de diff les changements en amont d’un composant éjecté, puis appliquez-les ou fusionnez-les vous-même.
+order: 5
+---
+
+```sh
+nothing update [component...] [--out <file>] [--write | --accept] [--no-install] [--json]
+```
+
+Pour chaque composant [éjecté](./eject.mdx) (tous, si vous n’en nommez aucun), compare l’origine enregistrée avec la
+version que sert le registre et affiche les changements en amont sous forme de diff unifié, avec des chemins relatifs
+au projet. **La commande n’écrit rien**, sauf si vous passez `--write` ou `--accept`.
+
+| État                 | Signification                                                                  |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `no upstream change` | Le fichier est identique dans les deux versions                                |
+| `changed upstream`   | L’amont l’a modifié, pas vous : `--write` le met à jour                        |
+| `new upstream`       | Un fichier que la nouvelle version ajoute : `--write` le crée                  |
+| `removed upstream`   | Un fichier que la nouvelle version retire, non modifié : `--write` le supprime |
+| `both changed`       | Vous l’avez modifié et l’amont aussi : fusionnez à la main                     |
+
+## Appliquer une mise à jour
+
+Quand aucun fichier n’a changé des deux côtés :
+
+```sh
+nothing update dialog --write
+```
+
+applique les changements, installe ce dont la nouvelle version a besoin, et l’enregistre comme nouvelle origine.
+
+Quand vous avez modifié des fichiers que l’amont a aussi changés, `--write` refuse et n’écrit rien. Fusionnez avec les
+outils habituels :
+
+```sh
+nothing update dialog --out dialog.patch   # the upstream changes, origin -> new version
+git apply dialog.patch                     # or: patch -p1 < dialog.patch; resolve what does not apply
+nothing update dialog --accept             # record the new version as the origin
+```
+
+`--accept` enregistre la nouvelle origine (snapshot, hash, notice) sans toucher à vos fichiers : à partir de là,
+`nothing diff dialog` montre vos modifications par rapport à la nouvelle version.
+
+`NOTICE.md` suit aussi l’origine, sauf si vous l’avez modifié : il est alors conservé tel quel, et `update` le signale,
+puisque c’est à vous de mettre à jour ses lignes d’origine et de licence.
+
+Avec `--json`, stdout ne contient que les propositions, en JSON, même avec `--write` ou `--accept` : les autres
+messages vont sur stderr.
+
+## Options
+
+| Option         | Description                                                                          |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `--out <file>` | Écrit le patch proposé dans un fichier au lieu de l’afficher                         |
+| `--write`      | Applique les changements aux fichiers non modifiés et enregistre la nouvelle origine |
+| `--accept`     | Enregistre la nouvelle origine sans toucher aux fichiers (après une fusion manuelle) |
+| `--no-install` | Ne lance pas le gestionnaire de paquets ; liste les paquets à installer              |
+| `--json`       | Sortie lisible par une machine                                                       |

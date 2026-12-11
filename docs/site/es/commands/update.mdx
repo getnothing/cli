@@ -1,0 +1,60 @@
+---
+title: nothing update
+sidebar_label: update
+description: Obtén como diff los cambios de upstream de un componente eyectado, y aplícalos o fusiónalos tú mismo.
+order: 5
+---
+
+```sh
+nothing update [component...] [--out <file>] [--write | --accept] [--no-install] [--json]
+```
+
+Para cada componente [eyectado](./eject.mdx) (todos, si no indicas ninguno), compara el origen registrado con la
+versión que sirve el registro y muestra los cambios de upstream como un diff unificado, con rutas relativas al
+proyecto. **No escribe nada** salvo que pases `--write` o `--accept`.
+
+| Estado               | Significado                                                             |
+| -------------------- | ----------------------------------------------------------------------- |
+| `no upstream change` | El archivo es igual en las dos versiones                                |
+| `changed upstream`   | Upstream lo cambió y tú no: `--write` lo actualiza                      |
+| `new upstream`       | Un archivo que añade la nueva versión: `--write` lo crea                |
+| `removed upstream`   | Un archivo que quita la nueva versión, sin editar: `--write` lo elimina |
+| `both changed`       | Lo editaste tú y también cambió en upstream: fusiona a mano             |
+
+## Aplicar una actualización
+
+Cuando ningún archivo cambió en ambos lados:
+
+```sh
+nothing update dialog --write
+```
+
+aplica los cambios, instala lo que necesita la nueva versión y la registra como nuevo origen.
+
+Cuando editaste archivos que upstream también cambió, `--write` se niega y no escribe nada. Fusiona con las
+herramientas de siempre:
+
+```sh
+nothing update dialog --out dialog.patch   # the upstream changes, origin -> new version
+git apply dialog.patch                     # or: patch -p1 < dialog.patch; resolve what does not apply
+nothing update dialog --accept             # record the new version as the origin
+```
+
+`--accept` registra el nuevo origen (snapshot, hashes, aviso) sin tocar tus archivos: a partir de ahí,
+`nothing diff dialog` muestra tus cambios respecto a la nueva versión.
+
+`NOTICE.md` también sigue al origen, salvo que lo hayas editado: entonces se conserva tal cual y `update` te lo indica,
+porque actualizar sus líneas de origen y de licencia te corresponde a ti.
+
+Con `--json`, stdout contiene solo las propuestas en JSON, incluso con `--write` o `--accept`: los demás mensajes van a
+stderr.
+
+## Opciones
+
+| Opción         | Descripción                                                               |
+| -------------- | ------------------------------------------------------------------------- |
+| `--out <file>` | Escribe el parche propuesto en un archivo en lugar de mostrarlo           |
+| `--write`      | Aplica los cambios a los archivos sin editar y registra el nuevo origen   |
+| `--accept`     | Registra el nuevo origen sin tocar los archivos (tras una fusión manual)  |
+| `--no-install` | No ejecuta el gestor de paquetes; lista los paquetes que hay que instalar |
+| `--json`       | Salida legible por máquinas                                               |

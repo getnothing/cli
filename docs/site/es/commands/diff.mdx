@@ -1,0 +1,56 @@
+---
+title: nothing diff
+sidebar_label: diff
+description: Muestra tus cambios locales y los cambios de upstream en los archivos instalados antes de actualizarlos.
+order: 3
+---
+
+```sh
+nothing diff [component...] [--patch] [--json]
+```
+
+Compara, para cada archivo instalado, el contenido local, el hash registrado al instalarlo y el contenido del registro.
+Sin componente, comprueba todo lo que lista `nothing.json`.
+
+| Estado             | Significado                                                                    |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `up to date`       | El archivo local es igual que el del registro                                  |
+| `modified locally` | Lo editaste tú y el registro no cambió                                         |
+| `changed upstream` | El registro cambió y tú no lo tocaste: [`nothing add`](./add.mdx) lo actualiza |
+| `both changed`     | Conflicto: revísalo con `--patch` y después fusiona a mano o usa `--force`     |
+| `missing`          | El archivo se eliminó                                                          |
+
+## Componentes eyectados
+
+Para un componente eyectado con [`nothing eject`](./eject.mdx), `diff` compara tu copia con el **origen** registrado al
+eyectarlo, nunca con lo que el registro sirve hoy: `--patch` muestra tus cambios, del origen a lo local.
+
+| Estado              | Significado                       |
+| ------------------- | --------------------------------- |
+| `ejected, unedited` | El archivo es igual que su origen |
+| `ejected, edited`   | Lo editaste                       |
+| `missing`           | El archivo se eliminó             |
+
+Cuando el registro sirve una versión más reciente, `diff` lo indica; [`nothing update`](./update.mdx) propone los
+cambios.
+
+## Actualizar un archivo cambiado en ambos lados
+
+1. `nothing diff <component> --patch` muestra un diff unificado, de lo local al registro.
+2. Aplica a mano los cambios de upstream, o guarda tus cambios aparte.
+3. `nothing add <component> --force` escribe la versión del registro y registra su hash.
+
+## Opciones
+
+| Opción    | Descripción                                        |
+| --------- | -------------------------------------------------- |
+| `--patch` | Muestra un diff unificado de cada archivo cambiado |
+| `--json`  | Salida legible por máquinas                        |
+
+## Ejemplos
+
+```sh
+nothing diff
+nothing diff button --patch
+nothing diff --json
+```

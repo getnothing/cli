@@ -1,0 +1,43 @@
+---
+title: nothing add
+sidebar_label: add
+description: Copia componentes en tu proyecto junto con todo lo que necesitan, incluidas primitivas, utilidades y dependencias de npm.
+order: 2
+---
+
+```sh
+nothing add <component...> [--no-install] [--force]
+```
+
+Descarga `r/index.json` y los elementos que indicas, resuelve todo lo que necesitan (componentes, `primitive:<name>`,
+`util:<name>`) en orden de instalación, escribe los archivos en `componentsDir`, instala las dependencias de npm que
+faltan (por ejemplo `@floating-ui/dom`) con tu gestor de paquetes y registra el hash de cada archivo en `nothing.json`.
+
+## No se escribe nada hasta planificarlo todo
+
+Antes de escribir nada, `add` planifica cada archivo:
+
+| Archivo                               | Qué ocurre                                  |
+| ------------------------------------- | ------------------------------------------- |
+| Nuevo                                 | Se crea                                     |
+| Igual que en el registro              | Se omite                                    |
+| Sin tocar desde la última instalación | Se actualiza                                |
+| Cambiado en local                     | El comando se detiene y no escribe **nada** |
+
+Cuando se detiene, lista los conflictos y sugiere [`nothing diff --patch`](./diff.mdx). Fusiona a mano y después pasa
+`--force` para sobrescribir.
+
+## Opciones
+
+| Opción         | Descripción                                                               |
+| -------------- | ------------------------------------------------------------------------- |
+| `--no-install` | No ejecuta el gestor de paquetes; lista los paquetes que hay que instalar |
+| `--force`      | Sobrescribe los archivos que editaste                                     |
+
+## Ejemplos
+
+```sh
+nothing add button
+nothing add tooltip popover --no-install
+nothing add button --force
+```

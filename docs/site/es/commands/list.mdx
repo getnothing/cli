@@ -1,0 +1,20 @@
+---
+title: nothing list y search
+sidebar_label: list y search
+description: Lista los componentes del registro con su descripción, o búscalos por nombre y por descripción.
+order: 6
+---
+
+```sh
+nothing list [--json]
+nothing search <query> [--json]
+```
+
+`list` muestra cada componente del registro con su descripción. `search` los ordena según su relevancia para una
+consulta, comparando nombres y descripciones. `--json` genera una salida legible por máquinas, para scripts.
+
+```sh
+nothing list
+nothing search "date picker"
+nothing search button --json
+```

@@ -1,0 +1,74 @@
+---
+title: Bien démarrer
+description: Lancez la CLI sans l’installer ou ajoutez-la au projet, puis initialisez-le, ajoutez des composants et choisissez un thème.
+order: 1
+---
+
+## Installation
+
+Lancez-la sans rien installer :
+
+```sh
+npx @getnothing/cli init
+```
+
+Ou ajoutez-la au projet ; le binaire s’appelle `nothing` :
+
+<PackageManagerTabs command="add" args="-D @getnothing/cli" />
+
+Elle nécessite Node 26 ou une version plus récente.
+
+## Démarrage rapide
+
+<Steps>
+
+### Préparer le projet
+
+```sh
+nothing init
+```
+
+[`init`](./commands/init.mdx) détecte React, le framework, les chemins TypeScript et le gestionnaire de paquets, puis
+écrit [`nothing.json`](./configuration.mdx). Vos fichiers source ne sont jamais modifiés.
+
+### Ajouter des composants
+
+```sh
+nothing add button dialog
+```
+
+[`add`](./commands/add.mdx) copie les composants et ce dont ils ont besoin dans `componentsDir`, et installe leurs
+dépendances npm avec votre gestionnaire de paquets.
+
+### Choisir un thème
+
+```sh
+nothing theme apply editorial
+```
+
+[`theme apply`](./commands/theme.mdx) écrit la feuille de style du thème et affiche la ligne d’import et l’attribut à
+ajouter.
+
+### Rester à jour
+
+```sh
+nothing diff
+nothing add button
+```
+
+[`diff`](./commands/diff.mdx) vous indique ce qui a changé en local et en amont ; `add` met à jour les fichiers que vous
+n’avez pas touchés.
+
+</Steps>
+
+## Options globales
+
+| Option                   | Description                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `--registry <url\|path>` | Emplacement du registre. Une URL ou un dossier local. Par défaut `https://ui.getnothing.dev` |
+| `--cwd <dir>`            | Exécute la commande comme si elle était lancée dans `<dir>`                                  |
+| `-h, --help`             | Affiche l’aide                                                                               |
+| `-v, --version`          | Affiche la version                                                                           |
+
+Codes de sortie : `0` succès, `1` un problème dans votre saisie ou votre projet (conflits, composant inconnu,
+`nothing.json` absent), `2` une erreur inattendue.

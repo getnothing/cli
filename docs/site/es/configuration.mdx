@@ -1,0 +1,87 @@
+---
+title: nothing.json
+description: El archivo de proyecto que la CLI escribe y lee, sus campos y cómo apuntarlo a un registro local o sin conexión.
+order: 2
+---
+
+`nothing init` escribe `nothing.json` en la raíz del proyecto. Haz commit de él: los hashes que registra son lo que
+permite a la CLI distinguir tus cambios de los de upstream.
+
+```json
+{
+  "$schema": "https://cli.getnothing.dev/schema.json",
+  "registry": "https://ui.getnothing.dev",
+  "componentsDir": "src/components/ui",
+  "aliases": { "components": "@/components/ui", "styles": "@/styles" },
+  "theme": "neutral",
+  "installed": {
+    "components/button/button.tsx": "9f86d0818...",
+    "primitives/slot/slot.tsx": "2c26b46b6..."
+  },
+  "items": ["button", "primitive:slot", "util:cx"]
+}
+```
+
+## Campos
+
+| Campo           | Significado                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| `$schema`       | El [esquema JSON](/schema.json), para el autocompletado en los editores                             |
+| `registry`      | De dónde se leen los elementos, una URL o un directorio. `--registry` lo sustituye en una ejecución |
+| `componentsDir` | Dónde se escriben los archivos, relativo al proyecto. Obligatorio                                   |
+| `aliases`       | Alias de import del proyecto, solo informativos: los archivos copiados usan imports relativos       |
+| `theme`         | El último tema aplicado                                                                             |
+| `installed`     | Cada ruta del registro con el SHA-256 del último contenido que escribió la CLI                      |
+| `items`         | Ids del registro instalados, para que `diff` sepa qué comparar                                      |
+| `ejected`       | Componentes eyectados con [`nothing eject`](./commands/eject.mdx), con su origen                    |
+
+## Componentes eyectados
+
+`nothing eject` añade una entrada por componente y guarda el elemento de origen en `.nothing/origin/`. Haz commit de
+ambos.
+
+```json
+{
+  "ejected": {
+    "dialog": {
+      "package": "@getnothing/ui",
+      "version": "0.11.1",
+      "registry": "https://ui.getnothing.dev",
+      "snapshot": ".nothing/origin/dialog@0.11.1.json",
+      "files": { "components/dialog/dialog.tsx": "1a0616e0d...", "components/dialog/dialog.css": "853c0523f..." },
+      "tests": {},
+      "notice": "components/dialog/NOTICE.md",
+      "noticeHash": "c7ac329b2...",
+      "license": "MIT",
+      "dependencies": [],
+      "linked": ["primitive:dialog", "util:cx"]
+    }
+  }
+}
+```
+
+| Campo          | Significado                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `package`      | El paquete del que procede el código fuente                                                    |
+| `version`      | La versión de la que se tomó: `nothing diff` compara tu copia con ella                         |
+| `registry`     | El registro del que se leyó                                                                    |
+| `snapshot`     | El elemento de origen, guardado en el proyecto porque el registro solo sirve su última versión |
+| `files`        | Cada ruta de código fuente con el SHA-256 de su contenido en el origen                         |
+| `tests`        | Cada ruta de test de contrato con su SHA-256, cuando el registro publica tests de contrato     |
+| `notice`       | El aviso de licencia y origen escrito junto a la copia                                         |
+| `noticeHash`   | SHA-256 de ese aviso tal como se escribió: `update` lo conserva si lo editaste                 |
+| `license`      | Identificador SPDX de la licencia de origen                                                    |
+| `dependencies` | Paquetes de npm que necesita la copia                                                          |
+| `linked`       | Elementos del registro que importa, que siguen instalados y gestionados por `add` y `diff`     |
+
+## Registros sin conexión y locales
+
+Genera el registro desde un clon de nothing ui y apunta `--registry` a él, o guarda la ruta en `nothing.json`:
+
+```sh
+pnpm --filter @getnothing/ui registry
+nothing --registry ../ui/registry/dist/public add button
+```
+
+Se acepta un directorio como raíz del sitio (que contiene `r/`) o como el propio directorio `r/`. Las URL
+`https://host/ui`, `https://host/ui/r` y `https://host/ui/r/index.json` son equivalentes.

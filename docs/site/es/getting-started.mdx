@@ -1,0 +1,73 @@
+---
+title: Primeros pasos
+description: Ejecuta la CLI sin instalarla o añádela al proyecto; después inicializa el proyecto, añade componentes y elige un tema.
+order: 1
+---
+
+## Instalación
+
+Ejecútala sin instalar nada:
+
+```sh
+npx @getnothing/cli init
+```
+
+O añádela al proyecto; el binario se llama `nothing`:
+
+<PackageManagerTabs command="add" args="-D @getnothing/cli" />
+
+Necesita Node 26 o una versión posterior.
+
+## Inicio rápido
+
+<Steps>
+
+### Prepara el proyecto
+
+```sh
+nothing init
+```
+
+[`init`](./commands/init.mdx) detecta React, el framework, las rutas de TypeScript y el gestor de paquetes, y después
+escribe [`nothing.json`](./configuration.mdx). Nunca modifica tus archivos fuente.
+
+### Añade componentes
+
+```sh
+nothing add button dialog
+```
+
+[`add`](./commands/add.mdx) copia los componentes y lo que necesitan en `componentsDir`, e instala sus dependencias de
+npm con tu gestor de paquetes.
+
+### Elige un tema
+
+```sh
+nothing theme apply editorial
+```
+
+[`theme apply`](./commands/theme.mdx) escribe la hoja de estilos del tema y muestra la línea de import y el atributo que
+debes añadir.
+
+### Mantente al día
+
+```sh
+nothing diff
+nothing add button
+```
+
+[`diff`](./commands/diff.mdx) te dice qué cambió en local y en upstream; `add` actualiza los archivos que no tocaste.
+
+</Steps>
+
+## Opciones globales
+
+| Opción                   | Descripción                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `--registry <url\|path>` | Ubicación del registro. Una URL o un directorio local. Por defecto `https://ui.getnothing.dev` |
+| `--cwd <dir>`            | Ejecuta el comando como si se hubiera lanzado en `<dir>`                                       |
+| `-h, --help`             | Muestra la ayuda                                                                               |
+| `-v, --version`          | Muestra la versión                                                                             |
+
+Códigos de salida: `0` éxito, `1` un problema con tu entrada o tu proyecto (conflictos, componente desconocido, falta
+`nothing.json`), `2` un fallo inesperado.

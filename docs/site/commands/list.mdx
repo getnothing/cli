@@ -1,0 +1,20 @@
+---
+title: nothing list and search
+sidebar_label: list and search
+description: List the components of the registry, or search them.
+order: 4
+---
+
+```sh
+nothing list [--json]
+nothing search <query> [--json]
+```
+
+`list` prints every component of the registry with its description. `search` ranks them against a query, matching
+names and descriptions. `--json` prints machine-readable output for scripts.
+
+```sh
+nothing list
+nothing search "date picker"
+nothing search button --json
+```

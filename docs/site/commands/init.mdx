@@ -1,0 +1,36 @@
+---
+title: nothing init
+sidebar_label: init
+description: Detect the project and write nothing.json.
+order: 1
+---
+
+```sh
+nothing init [--yes] [--force] [--registry <url|path>]
+```
+
+Detects the project and writes [`nothing.json`](../configuration.mdx). It reads:
+
+- `package.json`: the React version, Next.js or Vite, Tailwind CSS v4, TypeScript;
+- the `paths` of `tsconfig.json`, for example `@/*`;
+- whether there is a `src/` directory;
+- the package manager, from the lockfile: pnpm, npm, yarn or bun.
+
+On a terminal it asks for the components directory and the theme. `--yes` accepts the defaults, and so does a
+non-interactive shell. It does **not** edit your source files: it prints what to import.
+
+## Options
+
+| Option                   | Description                           |
+| ------------------------ | ------------------------------------- |
+| `-y, --yes`              | Accept the defaults, ask nothing      |
+| `--force`                | Replace an existing `nothing.json`    |
+| `--registry <url\|path>` | Store this registry in `nothing.json` |
+
+## Examples
+
+```sh
+nothing init
+nothing init --yes --registry ../ui/registry/dist/public
+nothing init --force
+```

@@ -1,0 +1,36 @@
+---
+title: nothing cli
+description: Copy nothing ui components into your project as source you own, and update them without losing your edits.
+sidebar_label: Overview
+order: 0
+---
+
+`nothing` is the command line of [getnothing](https://github.com/getnothing). It copies
+[nothing ui](https://getnothing.github.io/ui/) components into your project as **source you own**, applies a theme from
+one file, and updates installed components without losing your local edits.
+
+```sh
+npx @getnothing/cli init
+npx @getnothing/cli add button dialog
+```
+
+- **Zero runtime dependencies.** Only Node built-ins: `node:util`, `fetch`, `node:crypto`, `node:readline`.
+- **Safe updates.** The SHA-256 of every file it writes is recorded; a file you edited is never overwritten unless you
+  pass `--force`.
+- **Works offline.** The registry can be a local directory.
+
+## How it works
+
+The CLI reads the [nothing ui registry](https://getnothing.github.io/ui/r/index.json), a URL or a local directory. It
+resolves everything you ask for and everything that needs (components, primitives, utilities), plans every file before
+writing any, and records the SHA-256 of what it wrote in [`nothing.json`](./configuration.mdx). Comparing that hash
+with your file and with the registry tells it whether you, upstream, or both changed a file.
+
+Components import their primitives and utilities with relative paths, so the copied tree works as is:
+
+```text
+src/components/ui/
+├── components/button/{button.tsx,button.css,index.ts}
+├── primitives/slot/slot.tsx
+└── utils/cx.ts
+```

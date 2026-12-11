@@ -1,0 +1,42 @@
+---
+title: nothing diff
+sidebar_label: diff
+description: Show local edits and upstream changes of installed files.
+order: 3
+---
+
+```sh
+nothing diff [component...] [--patch] [--json]
+```
+
+Compares, for every installed file, the local content, the hash recorded at install time and the registry content.
+Without a component, it checks everything `nothing.json` lists.
+
+| State              | Meaning                                                                           |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `up to date`       | The local file equals the registry                                                |
+| `modified locally` | You edited it, the registry did not change                                        |
+| `changed upstream` | The registry changed, you did not touch it: [`nothing add`](./add.mdx) updates it |
+| `both changed`     | Conflict: review with `--patch`, then merge by hand or `--force`                  |
+| `missing`          | The file was deleted                                                              |
+
+## Updating a file changed on both sides
+
+1. `nothing diff <component> --patch` prints a unified diff, local to registry.
+2. Apply the upstream changes by hand, or copy your edits aside.
+3. `nothing add <component> --force` writes the registry version and records its hash.
+
+## Options
+
+| Option    | Description                               |
+| --------- | ----------------------------------------- |
+| `--patch` | Print a unified diff of each changed file |
+| `--json`  | Machine-readable output                   |
+
+## Examples
+
+```sh
+nothing diff
+nothing diff button --patch
+nothing diff --json
+```

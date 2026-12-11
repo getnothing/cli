@@ -1,0 +1,43 @@
+---
+title: nothing add
+sidebar_label: add
+description: Copy components, and everything they need, into your project.
+order: 2
+---
+
+```sh
+nothing add <component...> [--no-install] [--force]
+```
+
+Fetches `r/index.json` and the items you name, resolves everything they need (components, `primitive:<name>`,
+`util:<name>`) in install order, writes the files under `componentsDir`, installs the missing npm dependencies (for
+example `@floating-ui/dom`) with your package manager, and records each file's hash in `nothing.json`.
+
+## Nothing is written until everything is planned
+
+Before writing anything, `add` plans every file:
+
+| File                             | What happens                             |
+| -------------------------------- | ---------------------------------------- |
+| New                              | Created                                  |
+| Equal to the registry            | Skipped                                  |
+| Untouched since the last install | Updated                                  |
+| Changed locally                  | The command stops and writes **nothing** |
+
+When it stops, it lists the conflicts and suggests [`nothing diff --patch`](./diff.mdx). Merge by hand, then pass
+`--force` to overwrite.
+
+## Options
+
+| Option         | Description                                                  |
+| -------------- | ------------------------------------------------------------ |
+| `--no-install` | Do not run the package manager; list the packages to install |
+| `--force`      | Overwrite files you edited                                   |
+
+## Examples
+
+```sh
+nothing add button
+nothing add tooltip popover --no-install
+nothing add button --force
+```

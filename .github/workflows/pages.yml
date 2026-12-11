@@ -16,3 +16,5 @@ jobs:
     with:
       path: packages/cli
       filter: '@getnothing/cli'
+      # Built by @getnothing/docs from docs.config.ts and docs/site.
+      docs: true

@@ -3,7 +3,7 @@
   <h1>nothing cli</h1>
   <p><strong>Copy nothing ui components into your project as source you own.</strong></p>
   <p>Install, theme and update components from the registry without losing your local edits.</p>
-  <p><a href="https://getnothing.github.io/cli/">Website</a> · <a href="https://getnothing.github.io/cli/">Docs</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><a href="https://getnothing.github.io/cli/">Website</a> · <a href="https://getnothing.github.io/cli/getting-started/">Docs</a> · <a href="https://getnothing.github.io/cli/changelog/">Changelog</a></p>
 
 [![Release](https://img.shields.io/github/v/release/getnothing/cli?color=0e5a85)](https://github.com/getnothing/cli/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)

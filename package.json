@@ -1,6 +1,6 @@
 {
   "name": "@getnothing/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The nothing command line: add nothing ui components to a project as source, apply themes, and keep them up to date.",
   "keywords": [
     "cli",

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { classifyEjected, itemDir, noticeText, planUpdateFile } from '../src/eject.ts';
-import { licenseOf, snapshotPath } from '../src/origin.ts';
+import { isSnapshotPath, licenseOf, snapshotPath } from '../src/origin.ts';
+import { assertSafeId, assertSafeItem, assertSafeVersion } from '../src/source.ts';
 import type { RegistryIndex } from '../src/types.ts';
 import { item } from './helpers.ts';
 
@@ -49,6 +50,41 @@ describe('snapshotPath', () => {
   it('names one file per item and version', () => {
     expect(snapshotPath('button', '0.11.1')).toBe('.nothing/origin/button@0.11.1.json');
     expect(snapshotPath('primitive:slot', '1.0.0')).toBe('.nothing/origin/primitive-slot@1.0.0.json');
+  });
+  it('refuses an id or a version that could leave .nothing/origin', () => {
+    expect(() => snapshotPath('button', '../../../evil')).toThrow('not a valid version');
+    expect(() => snapshotPath('../button', '1.0.0')).toThrow('not a valid registry id');
+  });
+});
+
+describe('isSnapshotPath', () => {
+  it('accepts only a file right in .nothing/origin', () => {
+    expect(isSnapshotPath('.nothing/origin/button@0.11.1.json')).toBe(true);
+    expect(isSnapshotPath('.nothing/origin/primitive-slot@1.0.0-rc.1.json')).toBe(true);
+    expect(isSnapshotPath('../victim.json')).toBe(false);
+    expect(isSnapshotPath('.nothing/origin/../../victim@1.0.0.json')).toBe(false);
+    expect(isSnapshotPath('.nothing/origin/a/b@1.0.0.json')).toBe(false);
+    expect(isSnapshotPath('/etc/button@1.0.0.json')).toBe(false);
+  });
+});
+
+describe('registry names', () => {
+  it('accepts plain ids and strict semver versions only', () => {
+    for (const id of ['button', 'primitive:slot', 'util:cx', 'date-picker'])
+      expect(() => assertSafeId(id)).not.toThrow();
+    for (const id of ['../x', 'a/b', 'util:../x', '', 'A', 'x:y']) expect(() => assertSafeId(id)).toThrow();
+    for (const version of ['0.11.1', '1.0.0-rc.1', '2.0.0+build.5']) {
+      expect(() => assertSafeVersion(version)).not.toThrow();
+    }
+    for (const version of ['../1.0.0', '1.0', 'v1.0.0', '1.0.0/x', '', '01.0.0']) {
+      expect(() => assertSafeVersion(version)).toThrow();
+    }
+  });
+  it('checks every path of an item, contract tests included', () => {
+    const safe = item('button', [['components/button/button.tsx', '']]);
+    expect(() => assertSafeItem(safe)).not.toThrow();
+    const tests = { ...safe, tests: [{ path: '../../evil.txt', type: 'test', content: '' }] };
+    expect(() => assertSafeItem(tests)).toThrow('unsafe registry file path');
   });
 });
 

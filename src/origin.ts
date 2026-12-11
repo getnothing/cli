@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { itemFileName } from './closure.ts';
 import { readIfExists } from './config.ts';
 import { sha256 } from './hash.ts';
+import { assertSafeId, assertSafeItem, assertSafeVersion } from './source.ts';
 import type { Registry } from './source.ts';
 import type { EjectedEntry, RegistryFile, RegistryIndex, RegistryItem, RegistryLicense } from './types.ts';
 
@@ -43,9 +44,16 @@ export function licenseOf(index: RegistryIndex, item: RegistryItem): RegistryLic
   return item.license ?? index.license ?? (index.name === NOTHING_UI_PACKAGE ? NOTHING_UI_LICENSE : null);
 }
 
-/** Project-relative path of the origin item kept for `id` at `version`. */
+/** Project-relative path of the origin item kept for `id` at `version`. Both must be plain tokens. */
 export function snapshotPath(id: string, version: string): string {
+  assertSafeId(id);
+  assertSafeVersion(version);
   return `.nothing/origin/${itemFileName(id).replace(/\.json$/, '')}@${version}.json`;
+}
+
+/** True for a path `snapshotPath` can return: one file right in `.nothing/origin/`. */
+export function isSnapshotPath(path: string): boolean {
+  return /^\.nothing\/origin\/[a-z0-9][a-z0-9._-]*@[0-9A-Za-z.+-]+\.json$/.test(path) && !path.includes('..');
 }
 
 /** The part of a registry item an ejected copy is compared with (documentation metadata left out). */
@@ -74,11 +82,15 @@ export function recordedHashes(entry: EjectedEntry): Record<string, string> {
   return { ...entry.files, ...entry.tests };
 }
 
+/** The item holds exactly the recorded files, each with its recorded hash: no file more, none less. */
 function matches(item: RegistryItem, entry: EjectedEntry): boolean {
-  const contents = new Map(originFiles(item).map((file) => [file.path, file.content]));
-  return Object.entries(recordedHashes(entry)).every(([path, hash]) => {
+  const files = originFiles(item);
+  const contents = new Map(files.map((file) => [file.path, file.content]));
+  const recorded = Object.entries(recordedHashes(entry));
+  if (contents.size !== files.length || contents.size !== recorded.length) return false;
+  return recorded.every(([path, hash]) => {
     const content = contents.get(path);
-    return content !== undefined && sha256(content) === hash;
+    return typeof content === 'string' && sha256(content) === hash;
   });
 }
 
@@ -94,13 +106,22 @@ export async function readOrigin(
   entry: EjectedEntry,
   registry: Registry,
 ): Promise<RegistryItem> {
+  if (typeof entry.snapshot !== 'string' || !isSnapshotPath(entry.snapshot)) {
+    throw new OriginUnavailableError(
+      `nothing.json records the origin of ${id} at ${String(entry.snapshot)}, not in .nothing/origin/: refusing to ` +
+        `read it. Restore nothing.json from version control.`,
+    );
+  }
   const text = await readIfExists(join(cwd, entry.snapshot));
   if (text !== null) {
     let snapshot: RegistryItem;
     try {
       snapshot = JSON.parse(text) as RegistryItem;
-    } catch {
-      throw new OriginUnavailableError(`${entry.snapshot} is not valid JSON. Restore it from version control.`);
+      assertSafeItem(snapshot);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const reason = error instanceof SyntaxError ? 'is not valid JSON' : `is not a valid origin (${message})`;
+      throw new OriginUnavailableError(`${entry.snapshot} ${reason}. Restore it from version control.`);
     }
     if (snapshot.version !== entry.version || !matches(snapshot, entry)) {
       throw new OriginUnavailableError(

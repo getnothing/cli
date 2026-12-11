@@ -30,6 +30,10 @@ Commit `nothing.json` and `.nothing/origin/`: they are how [`nothing diff`](./di
 item is kept in the project; when it is missing, the CLI falls back to the registry if it still serves that exact
 version, and checks its hashes either way.
 
+The registry is not trusted blindly: a file or contract test path that would leave the components folder, or an id or
+a version that is not a plain token (versions are strict semver), stops the command before anything is written. A
+snapshot is taken for the origin only when it holds exactly the recorded files with their hashes.
+
 ## Nothing is written until everything is planned
 
 Like `add`, `eject` plans every file first. A component you already installed with `add` and did not edit is adopted

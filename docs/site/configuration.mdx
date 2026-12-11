@@ -50,6 +50,7 @@ your edits from upstream changes.
       "files": { "components/dialog/dialog.tsx": "1a0616e0d...", "components/dialog/dialog.css": "853c0523f..." },
       "tests": {},
       "notice": "components/dialog/NOTICE.md",
+      "noticeHash": "c7ac329b2...",
       "license": "MIT",
       "dependencies": [],
       "linked": ["primitive:dialog", "util:cx"]
@@ -67,6 +68,7 @@ your edits from upstream changes.
 | `files`        | Source path to the SHA-256 of its content at the origin                          |
 | `tests`        | Contract test path to its SHA-256, when the registry publishes contract tests    |
 | `notice`       | The licence and origin notice written next to the copy                           |
+| `noticeHash`   | SHA-256 of that notice as written: `update` keeps it when you edited it          |
 | `license`      | SPDX identifier of the origin licence                                            |
 | `dependencies` | npm packages the copy needs                                                      |
 | `linked`       | Registry items it imports, still installed and managed by `add` and `diff`       |

@@ -8,7 +8,7 @@ import type { UpdateAction } from '../eject.ts';
 import { sha256 } from '../hash.ts';
 import { bold, dim, green, red, yellow } from '../io.ts';
 import type { Context } from '../io.ts';
-import { originFiles } from '../origin.ts';
+import { isSnapshotPath, originFiles } from '../origin.ts';
 import type { Registry } from '../source.ts';
 import type { EjectedEntry, NothingConfig, RegistryIndex, RegistryItem } from '../types.ts';
 import { installMissing, planItems, refuseConflicts, writePlanned } from './add.ts';
@@ -119,11 +119,27 @@ async function recordOrigin(
   const previous = config.ejected?.[id];
   const linked = await linkedItems(registry, latest, config);
   const noticeFile = notice(index, latest, linked);
-  const entry = ejectedEntry(registry, index, latest, linked, noticeFile.path);
-  // The notice is written by nothing and says so: it follows the origin.
-  await writeFileEnsuringDir(join(ctx.cwd, config.componentsDir, noticeFile.path), noticeFile.content);
+  const entry = ejectedEntry(registry, index, latest, linked, noticeFile);
+  // The notice follows the origin, unless it was edited since nothing wrote it: then it is the user's.
+  const noticeTarget = join(ctx.cwd, config.componentsDir, noticeFile.path);
+  const current = await readIfExists(noticeTarget);
+  const unedited =
+    previous?.notice === noticeFile.path && previous.noticeHash === (current === null ? null : sha256(current));
+  if (current === null || unedited) {
+    await writeFileEnsuringDir(noticeTarget, noticeFile.content);
+  } else if (current !== noticeFile.content) {
+    ctx.out(
+      yellow(
+        `${posix.join(config.componentsDir, noticeFile.path)} was edited: kept as it is. It still names ` +
+          `${previous?.version ?? 'the old origin'}; update its origin and licence to ${entry.package} ${entry.version} by hand.`,
+      ),
+    );
+  }
   await writeSnapshot(ctx.cwd, entry, latest);
-  if (previous && previous.snapshot !== entry.snapshot) await rm(join(ctx.cwd, previous.snapshot), { force: true });
+  // Only a snapshot nothing wrote is removed: readOrigin refused any recorded path outside .nothing/origin/.
+  if (previous && previous.snapshot !== entry.snapshot && isSnapshotPath(previous.snapshot)) {
+    await rm(join(ctx.cwd, previous.snapshot), { force: true });
+  }
   config.ejected = { ...config.ejected, [id]: entry };
   return { entry, linked };
 }
@@ -148,6 +164,8 @@ export async function update(ctx: Context, registry: Registry, ids: string[], op
     return [id, entry];
   });
 
+  // With --json, stdout holds the JSON only: every other message goes to stderr.
+  const log: Context = options.json ? { ...ctx, out: (text) => ctx.err(text) } : ctx;
   const proposals: Array<{ proposal: UpdateProposal; latest: RegistryItem }> = [];
   for (const [id, entry] of entries) proposals.push(await proposeUpdate(ctx, registry, config, id, entry));
   const pending = proposals.filter(({ proposal }) => proposal.patch !== '' || proposal.from !== proposal.to);
@@ -181,7 +199,7 @@ export async function update(ctx: Context, registry: Registry, ids: string[], op
   if (options.out) {
     const file = isAbsolute(options.out) ? options.out : join(ctx.cwd, options.out);
     await writeFileEnsuringDir(file, patch);
-    ctx.out(`\nPatch written to ${relative(ctx.cwd, file).replaceAll('\\', '/')}.`);
+    log.out(`\nPatch written to ${relative(ctx.cwd, file).replaceAll('\\', '/')}.`);
   }
 
   const conflicts = pending.flatMap(({ proposal }) =>
@@ -192,11 +210,11 @@ export async function update(ctx: Context, registry: Registry, ids: string[], op
   const names = pending.map(({ proposal }) => proposal.item).join(' ');
   if (!options.write && !options.accept) {
     if (options.json) return;
-    ctx.out(dim('\nNothing was written.'));
+    log.out(dim('\nNothing was written.'));
     if (conflicts.length === 0) {
-      ctx.out(`Apply it with \`nothing update ${names} --write\`.`);
+      log.out(`Apply it with \`nothing update ${names} --write\`.`);
     } else {
-      ctx.out(
+      log.out(
         `${yellow(`${conflicts.length} file(s) changed on both sides.`)} Save the patch with \`--out <file>\`, apply it ` +
           `with \`git apply <file>\` (or \`patch -p1 < <file>\`) and resolve what does not apply, then record the new ` +
           `origin with \`nothing update ${names} --accept\`.`,
@@ -219,7 +237,7 @@ export async function update(ctx: Context, registry: Registry, ids: string[], op
   for (const { latest } of pending) {
     for (const item of await linkedItems(registry, latest, config)) linked.set(item.slug, item);
   }
-  const managed = await planItems(ctx, config, [...linked.values()]);
+  const managed = await planItems(log, config, [...linked.values()]);
   refuseConflicts(config, managed.values(), false);
 
   if (options.accept) {
@@ -230,7 +248,7 @@ export async function update(ctx: Context, registry: Registry, ids: string[], op
         .map((file) => posix.join(config.componentsDir, file.path)),
     );
     if (untaken.length > 0) {
-      ctx.out(
+      log.out(
         yellow(
           `${untaken.length} file(s) do not have the upstream changes yet; \`nothing diff\` will show them as your edits:\n` +
             untaken.map((path) => `  ${path}`).join('\n'),
@@ -245,26 +263,26 @@ export async function update(ctx: Context, registry: Registry, ids: string[], op
         const target = join(ctx.cwd, config.componentsDir, file.path);
         if ((file.action === 'apply' || file.action === 'create') && file.upstream !== null) {
           await writeFileEnsuringDir(target, file.upstream);
-          ctx.out(
+          log.out(
             `${green(file.action === 'create' ? 'created' : 'updated')}    ${posix.join(config.componentsDir, file.path)}`,
           );
         } else if (file.action === 'remove') {
           await rm(target, { force: true });
-          ctx.out(`${yellow('removed')}    ${posix.join(config.componentsDir, file.path)}`);
+          log.out(`${yellow('removed')}    ${posix.join(config.componentsDir, file.path)}`);
         }
       }
     }
   }
-  await writePlanned(ctx, config, managed.values());
+  await writePlanned(log, config, managed.values());
   for (const file of managed.values()) config.installed[file.path] = file.hash;
   config.items = [...config.items, ...linked.keys()];
 
   const npm: string[] = [];
   for (const { proposal, latest } of pending) {
-    const { entry } = await recordOrigin(ctx, registry, index, config, proposal.item, latest);
+    const { entry } = await recordOrigin(log, registry, index, config, proposal.item, latest);
     npm.push(...entry.dependencies);
-    ctx.out(`${bold(proposal.item)}: origin is now ${entry.package} ${entry.version} (${entry.snapshot}).`);
+    log.out(`${bold(proposal.item)}: origin is now ${entry.package} ${entry.version} (${entry.snapshot}).`);
   }
   await writeConfig(ctx.cwd, config);
-  await installMissing(ctx, [...npm, ...[...linked.values()].flatMap((item) => item.dependencies)], options.install);
+  await installMissing(log, [...npm, ...[...linked.values()].flatMap((item) => item.dependencies)], options.install);
 }

@@ -78,6 +78,8 @@ export interface EjectedEntry {
   tests: Record<string, string>;
   /** Path of the licence and provenance notice written next to the copy, or null. */
   notice: string | null;
+  /** SHA-256 of the notice nothing wrote, so `update` keeps a notice you edited. */
+  noticeHash: string | null;
   /** SPDX identifier of the origin licence, or null when the registry did not publish one. */
   license: string | null;
   /** npm packages the copy needs. */

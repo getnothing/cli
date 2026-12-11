@@ -163,6 +163,7 @@ describe('nothing eject', () => {
       },
       tests: { 'components/button/button.test.tsx': sha256(CONTRACT_TEST) },
       notice: 'components/button/NOTICE.md',
+      noticeHash: sha256(notice),
       license: 'MIT',
       dependencies: ['@floating-ui/dom'],
       linked: ['primitive:slot', 'util:cx'],
@@ -341,6 +342,157 @@ describe('nothing eject', () => {
     expect((await cli(dir, ['eject', 'buton'])).err).toContain('Unknown component "buton"');
     expect((await cli(dir, ['eject', 'util:cx'])).err).toContain('components and primitives');
     expect((await cli(dir, ['update', 'button'])).err).toContain('not ejected');
+  });
+});
+
+/** Rewrites one published item of a registry: a compromised or broken registry. */
+async function tamper(registry: string, slug: string, change: (item: RegistryItem) => void): Promise<void> {
+  const file = join(registry, `r/${slug.replace(':', '-')}.json`);
+  const parsed = JSON.parse(await readFile(file, 'utf8')) as RegistryItem;
+  change(parsed);
+  await writeFile(file, JSON.stringify(parsed));
+}
+
+/** A file name no other run uses, for a path a traversal would write to. */
+const unique = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2)}`;
+
+describe('nothing eject and update trust no registry path', () => {
+  it('eject refuses a contract test path that escapes the project', async () => {
+    const { dir, registry } = await setup();
+    const name = unique('evil-test');
+    await tamper(registry, 'button', (button) => {
+      button.tests = [{ path: `../../../../${name}.txt`, type: 'test', content: 'pwned\n' }];
+    });
+    const eject = await cli(dir, ['eject', 'button', '--no-install']);
+    expect(eject.code).toBe(2);
+    expect(eject.err).toContain('unsafe registry file path');
+    expect(existsSync(resolve(dir, UI, `../../../../${name}.txt`))).toBe(false);
+    expect((await config(dir)).ejected).toBeUndefined();
+  });
+
+  it('update --write refuses an upstream contract test path that escapes the project', async () => {
+    const { dir, registry } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    await publish(registry, V2);
+    const name = unique('evil-test');
+    await tamper(registry, 'button', (button) => {
+      button.tests = [{ path: `../../../../${name}.txt`, type: 'test', content: 'pwned\n' }];
+    });
+    const write = await cli(dir, ['update', 'button', '--write', '--no-install']);
+    expect(write.code).toBe(2);
+    expect(write.err).toContain('unsafe registry file path');
+    expect(existsSync(resolve(dir, UI, `../../../../${name}.txt`))).toBe(false);
+    expect((await config(dir)).ejected?.['button']?.version).toBe('1.0.0');
+  });
+
+  it('refuses a registry version that is not semver, so the snapshot path cannot escape', async () => {
+    const { dir, registry } = await setup();
+    const name = unique('evil-version');
+    await tamper(registry, 'button', (button) => {
+      button.version = `../../../../../${name}`;
+    });
+    const eject = await cli(dir, ['eject', 'button', '--no-install']);
+    expect(eject.code).toBe(2);
+    expect(eject.err).toContain('not a valid version');
+    expect(existsSync(resolve(dir, `.nothing/origin/button@../../../../../${name}.json`))).toBe(false);
+    expect(existsSync(resolve(dir, `../${name}.json`))).toBe(false);
+  });
+
+  it('refuses a registry slug that could escape the snapshot folder', async () => {
+    const { dir, registry } = await setup();
+    await tamper(registry, 'button', (button) => {
+      button.slug = '../../button';
+    });
+    const eject = await cli(dir, ['eject', 'button', '--no-install']);
+    expect(eject.code).toBe(2);
+    expect(eject.err).toContain('not a valid registry id');
+  });
+
+  it('never removes a recorded snapshot path outside .nothing/origin', async () => {
+    const { dir, registry } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    // nothing.json points the snapshot outside the project, at a file that does hold the origin.
+    const victim = unique('victim');
+    await writeFile(resolve(dir, `../${victim}.json`), await read(dir, '.nothing/origin/button@1.0.0.json'));
+    const recorded = await config(dir);
+    const entry = recorded.ejected?.['button'];
+    if (!entry) throw new Error('button was not ejected');
+    entry.snapshot = `../${victim}.json`;
+    await writeFile(join(dir, 'nothing.json'), JSON.stringify(recorded));
+    await publish(registry, V2);
+
+    const accept = await cli(dir, ['update', 'button', '--accept', '--no-install']);
+    expect(accept.code).toBe(1);
+    expect(accept.err).toContain('.nothing/origin/');
+    expect(existsSync(resolve(dir, `../${victim}.json`))).toBe(true);
+    await rm(resolve(dir, `../${victim}.json`));
+  });
+
+  it('does not take a snapshot with extra files for the origin', async () => {
+    const { dir } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    const path = join(dir, '.nothing/origin/button@1.0.0.json');
+    const snapshot = JSON.parse(await readFile(path, 'utf8')) as RegistryItem;
+    snapshot.files.push({ path: 'components/button/extra.tsx', type: 'registry:ui', content: 'extra\n' });
+    await writeFile(path, JSON.stringify(snapshot));
+    await writeFile(join(dir, BUTTON), 'edited\n');
+    const diff = await cli(dir, ['diff', 'button', '--patch']);
+    expect(diff.code).toBe(1);
+    expect(diff.err).toContain('does not match the hashes recorded');
+    const update = await cli(dir, ['update', 'button']);
+    expect(update.code).toBe(1);
+    expect(update.err).toContain('does not match the hashes recorded');
+  });
+
+  it('does not take a snapshot with an unsafe path for the origin', async () => {
+    const { dir } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    const path = join(dir, '.nothing/origin/button@1.0.0.json');
+    const snapshot = JSON.parse(await readFile(path, 'utf8')) as RegistryItem;
+    const [first] = snapshot.files;
+    if (!first) throw new Error('empty snapshot');
+    first.path = `../../../../${first.path}`;
+    await writeFile(path, JSON.stringify(snapshot));
+    await writeFile(join(dir, BUTTON), 'edited\n');
+    const diff = await cli(dir, ['diff', 'button', '--patch']);
+    expect(diff.code).toBe(1);
+    expect(diff.err).toContain('unsafe registry file path');
+  });
+});
+
+describe('nothing update output and notice', () => {
+  it('keeps a NOTICE.md the user edited, and says so', async () => {
+    const { dir, registry } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    const notice = `${UI}/components/button/NOTICE.md`;
+    const edited = `${await read(dir, notice)}\nOur changes: rounded corners.\n`;
+    await writeFile(join(dir, notice), edited);
+    await publish(registry, V2);
+
+    const write = await cli(dir, ['update', 'button', '--write', '--no-install']);
+    expect(write.code).toBe(0);
+    expect(await read(dir, notice)).toBe(edited);
+    expect(write.out).toContain(`${notice} was edited: kept`);
+    expect((await config(dir)).ejected?.['button']?.version).toBe('2.0.0');
+  });
+
+  it('rewrites an unedited NOTICE.md for the new origin', async () => {
+    const { dir, registry } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    await publish(registry, V2);
+    expect((await cli(dir, ['update', 'button', '--write', '--no-install'])).code).toBe(0);
+    expect(await read(dir, `${UI}/components/button/NOTICE.md`)).toContain('@getnothing/ui 2.0.0');
+  });
+
+  it('update --json stays pure JSON when it writes', async () => {
+    const { dir, registry } = await setup();
+    await cli(dir, ['eject', 'button', '--no-install']);
+    await publish(registry, V2);
+    const write = await cli(dir, ['update', 'button', '--json', '--write', '--no-install', '--out', 'button.patch']);
+    expect(write.code).toBe(0);
+    const parsed = JSON.parse(write.out) as Array<{ item: string; to: string }>;
+    expect(parsed.map((proposal) => [proposal.item, proposal.to])).toEqual([['button', '2.0.0']]);
+    expect(await read(dir, BUTTON)).toBe(BUTTON_V2);
   });
 });
 

@@ -37,7 +37,7 @@ export function ejectedEntry(
   index: RegistryIndex,
   item: RegistryItem,
   linked: RegistryItem[],
-  notice: string | null,
+  notice: { path: string; content: string } | null,
 ): EjectedEntry {
   return {
     package: index.name,
@@ -46,7 +46,8 @@ export function ejectedEntry(
     snapshot: snapshotPath(item.slug, item.version),
     files: hashes(item.files),
     tests: hashes(item.tests ?? []),
-    notice,
+    notice: notice?.path ?? null,
+    noticeHash: notice ? sha256(notice.content) : null,
     license: licenseOf(index, item)?.spdx ?? null,
     dependencies: [...item.dependencies],
     linked: linked.map((dependency) => dependency.slug).sort(),
@@ -106,7 +107,7 @@ export async function eject(ctx: Context, registry: Registry, ids: string[], opt
   const conflicts = refuseConflicts(config, [...managed.values(), ...own.values()], options.force);
 
   await writePlanned(ctx, config, [...managed.values(), ...own.values()]);
-  const entry = ejectedEntry(registry, index, item, linked, noticeFile.path);
+  const entry = ejectedEntry(registry, index, item, linked, noticeFile);
   await writeSnapshot(ctx.cwd, entry, item);
 
   for (const file of managed.values()) config.installed[file.path] = file.hash;

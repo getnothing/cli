@@ -42,6 +42,12 @@ nothing update dialog --accept             # record the new version as the origi
 `--accept` records the new origin (snapshot, hashes, notice) without touching your files: from then on
 `nothing diff dialog` shows your edits against the new version.
 
+`NOTICE.md` follows the origin too, unless you edited it: then it is kept as it is, and `update` says so, since its
+origin and licence lines are yours to bring up to date.
+
+With `--json`, stdout holds the proposals as JSON only, even with `--write` or `--accept`: the other messages go to
+stderr.
+
 ## Options
 
 | Option         | Description                                                             |

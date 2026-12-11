@@ -155,7 +155,7 @@ nothing diff dialog --patch    # your edits against the origin
 Proposes the upstream changes of ejected components since their origin, as a unified diff with project-relative
 paths. It writes nothing unless asked: `--write` applies the changes to files you did not edit and records the new
 origin (it refuses, writing nothing, when a file changed on both sides); `--out <file>` saves the patch for
-`git apply`; `--accept` records the new origin after you merged by hand.
+`git apply`; `--accept` records the new origin after you merged by hand. A `NOTICE.md` you edited is kept as it is.
 
 ```sh
 nothing update                              # every ejected component

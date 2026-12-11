@@ -86,9 +86,10 @@ export class Registry {
   item(id: string): Promise<RegistryItem> {
     let item = this.#items.get(id);
     if (!item) {
+      assertSafeId(id);
       item = this.#source.readText(itemFileName(id)).then((text) => {
         const parsed = JSON.parse(text) as RegistryItem;
-        for (const file of parsed.files) assertSafePath(file.path);
+        assertSafeItem(parsed);
         return parsed;
       });
       this.#items.set(id, item);
@@ -102,9 +103,38 @@ export class Registry {
 }
 
 /** Registry paths are joined under the components directory: refuse anything that could escape it. */
-export function assertSafePath(path: string): void {
+export function assertSafePath(path: unknown): asserts path is string {
+  if (typeof path !== 'string') throw new Error(`Refusing unsafe registry file path: ${String(path)}`);
   const parts = path.split(/[\\/]/);
-  if (path === '' || isAbsolute(path) || /^[a-zA-Z]:/.test(path) || parts.includes('..')) {
+  if (path === '' || isAbsolute(path) || /^[a-zA-Z]:/.test(path) || parts.includes('..') || path.includes('\0')) {
     throw new Error(`Refusing unsafe registry file path: ${path}`);
   }
+}
+
+// Ids and versions name files (`r/<id>.json`, `.nothing/origin/<id>@<version>.json`): plain tokens only.
+const ID = /^(?:(?:primitive|util):)?[a-z0-9][a-z0-9._-]*$/;
+const SEMVER =
+  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
+/** A registry id (`button`, `primitive:slot`, `util:cx`) that cannot name a path outside its folder. */
+export function assertSafeId(id: unknown): asserts id is string {
+  if (typeof id !== 'string' || !ID.test(id)) throw new Error(`Refusing "${String(id)}": not a valid registry id`);
+}
+
+/** A strict semver version, the only kind a snapshot file name is built from. */
+export function assertSafeVersion(version: unknown): asserts version is string {
+  if (typeof version !== 'string' || !SEMVER.test(version)) {
+    throw new Error(`Refusing registry version "${String(version)}": not a valid version (semver)`);
+  }
+}
+
+/** Every name in an item that the CLI turns into a path: its slug, version, file and contract test paths. */
+export function assertSafeItem(item: RegistryItem): void {
+  assertSafeId(item.slug);
+  assertSafeVersion(item.version);
+  if (!Array.isArray(item.files)) throw new Error(`Registry item ${item.slug} has no files`);
+  if (item.tests !== undefined && !Array.isArray(item.tests)) {
+    throw new Error(`Registry item ${item.slug} has invalid tests`);
+  }
+  for (const file of [...item.files, ...(item.tests ?? [])]) assertSafePath(file.path);
 }

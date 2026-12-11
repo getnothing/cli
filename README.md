@@ -12,6 +12,8 @@
 
 </div>
 
+<p align="center"><img src=".github/assets/hero.webp" width="860" alt="The nothing cli docs home: the npx init and add commands, the three promises (zero dependencies, safe updates, offline) and how it works, with the commands in the sidebar" /></p>
+
 > [!NOTE]
 > Early development: 0.x. Run it with `npx @getnothing/cli`; releases are on the
 > [releases page](https://github.com/getnothing/cli/releases). Part of [getnothing](https://github.com/getnothing).

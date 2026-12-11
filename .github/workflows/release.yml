@@ -1,0 +1,14 @@
+name: Release
+on:
+  push:
+    branches: [main]
+concurrency: release
+permissions:
+  contents: write
+jobs:
+  release:
+    uses: getnothing/config/.github/workflows/package-release.yml@main
+    with:
+      path: packages/cli
+      filter: '@getnothing/cli'
+    secrets: inherit

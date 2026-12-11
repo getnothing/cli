@@ -1,9 +1,56 @@
 {
   "name": "@getnothing/cli",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The nothing command line: add nothing ui components to a project as source, apply themes, and keep them up to date.",
+  "keywords": [
+    "cli",
+    "components",
+    "getnothing",
+    "react",
+    "registry",
+    "shadcn"
+  ],
+  "homepage": "https://getnothing.github.io/cli/",
+  "bugs": "https://github.com/getnothing/cli/issues",
   "license": "MIT",
+  "author": "Théo BIET",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getnothing/cli.git"
+  },
+  "bin": {
+    "nothing": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "type": "module",
-  "repository": { "type": "git", "url": "git+https://github.com/getnothing/cli.git" }
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check-types": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@getnothing/oxfmt": "^0.1.0",
+    "@getnothing/oxlint": "^0.1.0",
+    "@getnothing/typescript": "^0.1.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "*",
+    "typescript": "^7.0.2",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

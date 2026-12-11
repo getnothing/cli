@@ -1,7 +1,6 @@
+.generated/
 node_modules
 dist
 .turbo
-.next
-out
 coverage
 .release-artifacts

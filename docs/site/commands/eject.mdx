@@ -1,0 +1,57 @@
+---
+title: nothing eject
+sidebar_label: eject
+description: Take a component's source for good, with a record of where it came from.
+order: 4
+---
+
+```sh
+nothing eject <component> [--no-install] [--force]
+```
+
+`nothing add` copies a component and keeps it in step with the registry. `nothing eject` copies it **for good**: the
+files become yours, `add` never writes them again, and the CLI records exactly where they came from so you can always
+see what you changed and what changed upstream.
+
+## What it writes
+
+| What                      | Where                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| Sources, styles and types | `componentsDir/components/<name>/`, as `add` would                                          |
+| Contract tests            | Next to the sources, when the registry publishes them for this version                      |
+| Licence and origin notice | `componentsDir/components/<name>/NOTICE.md`                                                 |
+| The origin item           | `.nothing/origin/<name>@<version>.json`: the registry item, exactly as it was ejected       |
+| The record                | `nothing.json`, under `ejected.<name>`: package, version, file hashes, deps, what is linked |
+| What stays linked         | The primitives and utilities it imports: installed by `add`, managed as usual               |
+| npm dependencies          | Installed with your package manager, unless `--no-install`                                  |
+
+Commit `nothing.json` and `.nothing/origin/`: they are how [`nothing diff`](./diff.mdx) and
+[`nothing update`](./update.mdx) know the origin. The public registry serves only its latest version, so the origin
+item is kept in the project; when it is missing, the CLI falls back to the registry if it still serves that exact
+version, and checks its hashes either way.
+
+## Nothing is written until everything is planned
+
+Like `add`, `eject` plans every file first. A component you already installed with `add` and did not edit is adopted
+as is. A file with local changes stops the command before anything is written; `--force` overwrites it.
+
+## What stays linked to nothing
+
+Only the component's own folder is ejected. The primitives (`primitive:dialog`) and utilities (`util:cx`) it imports
+stay installed items: `nothing diff` and `nothing add` keep managing them, and `nothing add` of another component that
+depends on an ejected one keeps your copy as it is.
+
+## Options
+
+| Option         | Description                                                  |
+| -------------- | ------------------------------------------------------------ |
+| `--no-install` | Do not run the package manager; list the packages to install |
+| `--force`      | Overwrite files you edited                                   |
+
+## Examples
+
+```sh
+nothing eject dialog
+nothing diff dialog --patch     # your edits, origin -> local
+nothing update dialog           # upstream changes since the origin, as a diff
+```

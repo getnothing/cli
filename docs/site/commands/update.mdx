@@ -1,0 +1,53 @@
+---
+title: nothing update
+sidebar_label: update
+description: Propose the upstream changes of an ejected component as a diff.
+order: 5
+---
+
+```sh
+nothing update [component...] [--out <file>] [--write | --accept] [--no-install] [--json]
+```
+
+For each [ejected](./eject.mdx) component (all of them without a name), compares the recorded origin with the version
+the registry serves and prints the upstream changes as a unified diff, with paths relative to the project. **It writes
+nothing** unless you pass `--write` or `--accept`.
+
+| State                | Meaning                                                      |
+| -------------------- | ------------------------------------------------------------ |
+| `no upstream change` | The file is the same in both versions                        |
+| `changed upstream`   | Upstream changed it, you did not: `--write` updates it       |
+| `new upstream`       | A file the new version adds: `--write` creates it            |
+| `removed upstream`   | A file the new version drops, unedited: `--write` removes it |
+| `both changed`       | You edited it and upstream changed it: merge by hand         |
+
+## Taking an update
+
+When no file changed on both sides:
+
+```sh
+nothing update dialog --write
+```
+
+applies the changes, installs what the new version needs, and records it as the new origin.
+
+When you edited files that upstream also changed, `--write` refuses and writes nothing. Merge with standard tools:
+
+```sh
+nothing update dialog --out dialog.patch   # the upstream changes, origin -> new version
+git apply dialog.patch                     # or: patch -p1 < dialog.patch; resolve what does not apply
+nothing update dialog --accept             # record the new version as the origin
+```
+
+`--accept` records the new origin (snapshot, hashes, notice) without touching your files: from then on
+`nothing diff dialog` shows your edits against the new version.
+
+## Options
+
+| Option         | Description                                                             |
+| -------------- | ----------------------------------------------------------------------- |
+| `--out <file>` | Write the proposed patch to a file instead of printing it               |
+| `--write`      | Apply the changes to unedited files and record the new origin           |
+| `--accept`     | Record the new origin without touching the files (after a manual merge) |
+| `--no-install` | Do not run the package manager; list the packages to install            |
+| `--json`       | Machine-readable output                                                 |

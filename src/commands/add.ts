@@ -11,6 +11,7 @@ import type { WriteAction } from '../plan.ts';
 import { installPackages } from '../pm.ts';
 import { searchComponents } from '../search.ts';
 import type { Registry } from '../source.ts';
+import type { NothingConfig, RegistryItem } from '../types.ts';
 
 export interface AddOptions {
   force: boolean;
@@ -18,7 +19,7 @@ export interface AddOptions {
 }
 
 /** Validates user input ids against the index, with a suggestion for typos. */
-async function validateIds(registry: Registry, ids: string[]): Promise<string[]> {
+export async function validateIds(registry: Registry, ids: string[]): Promise<string[]> {
   const index = await registry.index();
   const known = new Set(index.components.map((component) => component.slug));
   const primitives = new Set(index.primitives);
@@ -39,76 +40,135 @@ async function validateIds(registry: Registry, ids: string[]): Promise<string[]>
   return normalised;
 }
 
-interface PlannedFile {
+export interface PlannedFile {
   path: string;
   content: string;
   hash: string;
   action: WriteAction;
 }
 
-export async function add(ctx: Context, registry: Registry, ids: string[], options: AddOptions): Promise<void> {
-  if (ids.length === 0) throw new CliError('Usage: nothing add <component...>');
-  const config = await readConfig(ctx.cwd);
-  const requested = await validateIds(registry, ids);
-  const items = await resolveClosure(requested, (id) => registry.item(id));
-
-  const planned = new Map<string, PlannedFile>();
+/** Plans the files of `items` (first owner of a path wins) against the disk and the hashes recorded in `nothing.json`. */
+export async function planItems(
+  ctx: Context,
+  config: NothingConfig,
+  items: RegistryItem[],
+  planned = new Map<string, PlannedFile>(),
+): Promise<Map<string, PlannedFile>> {
   for (const item of items) {
-    for (const file of item.files) {
-      if (planned.has(file.path)) continue;
-      const hash = sha256(file.content);
-      const current = await readIfExists(join(ctx.cwd, config.componentsDir, file.path));
-      const action = planFile(current === null ? null : sha256(current), config.installed[file.path], hash);
-      planned.set(file.path, { path: file.path, content: file.content, hash, action });
-    }
+    for (const file of item.files) await planOne(ctx, config, file.path, file.content, planned);
   }
+  return planned;
+}
 
-  const conflicts = [...planned.values()].filter((file) => file.action === 'conflict');
-  if (conflicts.length > 0 && !options.force) {
+/** Plans one file. A file the CLI did not record is a conflict unless it already has the wanted content. */
+export async function planOne(
+  ctx: Context,
+  config: NothingConfig,
+  path: string,
+  content: string,
+  planned: Map<string, PlannedFile>,
+): Promise<void> {
+  if (planned.has(path)) return;
+  const hash = sha256(content);
+  const current = await readIfExists(join(ctx.cwd, config.componentsDir, path));
+  const action = planFile(current === null ? null : sha256(current), config.installed[path], hash);
+  planned.set(path, { path, content, hash, action });
+}
+
+/** Throws, before anything is written, when a planned file would overwrite local changes and `force` is off. */
+export function refuseConflicts(config: NothingConfig, planned: Iterable<PlannedFile>, force: boolean): PlannedFile[] {
+  const conflicts = [...planned].filter((file) => file.action === 'conflict');
+  if (conflicts.length > 0 && !force) {
     const list = conflicts.map((file) => `  ${join(config.componentsDir, file.path)}`).join('\n');
     throw new CliError(
       `Refusing to overwrite files with local changes (nothing was written):\n${list}\n` +
         'Run `nothing diff --patch` to review them, or pass --force to overwrite.',
     );
   }
+  return conflicts;
+}
 
-  const counts = { create: 0, update: 0, unchanged: 0, overwritten: 0 };
-  for (const file of planned.values()) {
+export interface WriteCounts {
+  create: number;
+  update: number;
+  unchanged: number;
+  overwritten: number;
+}
+
+/** Writes planned files and prints one line each. Hashes are not recorded: the caller decides where they go. */
+export async function writePlanned(
+  ctx: Context,
+  config: NothingConfig,
+  planned: Iterable<PlannedFile>,
+): Promise<WriteCounts> {
+  const counts: WriteCounts = { create: 0, update: 0, unchanged: 0, overwritten: 0 };
+  for (const file of planned) {
     const shown = join(config.componentsDir, file.path);
     if (file.action === 'unchanged') {
       counts.unchanged++;
       ctx.out(`${dim('unchanged')}  ${shown}`);
-    } else {
-      await writeFileEnsuringDir(join(ctx.cwd, config.componentsDir, file.path), file.content);
-      if (file.action === 'create') {
-        counts.create++;
-        ctx.out(`${green('created')}    ${shown}`);
-      } else if (file.action === 'update') {
-        counts.update++;
-        ctx.out(`${green('updated')}    ${shown}`);
-      } else {
-        counts.overwritten++;
-        ctx.out(`${yellow('overwrote')}  ${shown}`);
-      }
+      continue;
     }
-    config.installed[file.path] = file.hash;
+    await writeFileEnsuringDir(join(ctx.cwd, config.componentsDir, file.path), file.content);
+    if (file.action === 'create') {
+      counts.create++;
+      ctx.out(`${green('created')}    ${shown}`);
+    } else if (file.action === 'update') {
+      counts.update++;
+      ctx.out(`${green('updated')}    ${shown}`);
+    } else {
+      counts.overwritten++;
+      ctx.out(`${yellow('overwrote')}  ${shown}`);
+    }
   }
+  return counts;
+}
+
+/** Installs the npm packages the project does not declare yet, or lists them when `install` is off. */
+export async function installMissing(ctx: Context, wanted: string[], install: boolean): Promise<void> {
+  const info = await detectProject(ctx.cwd);
+  const missing = [...new Set(wanted)].filter((name) => !info.dependencies.includes(name));
+  if (missing.length === 0) return;
+  if (install) {
+    ctx.out(`\nInstalling ${missing.join(', ')} with ${info.packageManager}...`);
+    const status = installPackages(info.packageManager, missing, ctx.cwd);
+    if (status !== 0)
+      throw new CliError(`${info.packageManager} failed (exit ${status}). Install ${missing.join(' ')} yourself.`);
+  } else {
+    ctx.out(`\nInstall these packages yourself: ${missing.join(' ')}`);
+  }
+}
+
+export async function add(ctx: Context, registry: Registry, ids: string[], options: AddOptions): Promise<void> {
+  if (ids.length === 0) throw new CliError('Usage: nothing add <component...>');
+  const config = await readConfig(ctx.cwd);
+  const requested = await validateIds(registry, ids);
+  const ejected = config.ejected ?? {};
+  for (const id of requested) {
+    if (id in ejected) {
+      throw new CliError(
+        `"${id}" is ejected: its files are yours and \`nothing add\` never writes them. Run \`nothing update ${id}\` to see the upstream changes.`,
+      );
+    }
+  }
+  const closure = await resolveClosure(requested, (id) => registry.item(id));
+  const items = closure.filter((item) => !(item.slug in ejected));
+  for (const item of closure) {
+    if (item.slug in ejected) ctx.out(`${dim('kept')}       ${item.slug} ${dim('(ejected: yours)')}`);
+  }
+
+  const planned = await planItems(ctx, config, items);
+  const conflicts = refuseConflicts(config, planned.values(), options.force);
+  const counts = await writePlanned(ctx, config, planned.values());
+  for (const file of planned.values()) config.installed[file.path] = file.hash;
   config.items = [...config.items, ...items.map((item) => item.slug)];
   await writeConfig(ctx.cwd, config);
 
-  const wanted = [...new Set(items.flatMap((item) => item.dependencies))];
-  const info = await detectProject(ctx.cwd);
-  const missing = wanted.filter((name) => !info.dependencies.includes(name));
-  if (missing.length > 0) {
-    if (options.install) {
-      ctx.out(`\nInstalling ${missing.join(', ')} with ${info.packageManager}...`);
-      const status = installPackages(info.packageManager, missing, ctx.cwd);
-      if (status !== 0)
-        throw new CliError(`${info.packageManager} failed (exit ${status}). Install ${missing.join(' ')} yourself.`);
-    } else {
-      ctx.out(`\nInstall these packages yourself: ${missing.join(' ')}`);
-    }
-  }
+  await installMissing(
+    ctx,
+    items.flatMap((item) => item.dependencies),
+    options.install,
+  );
 
   const styles = [...planned.keys()].filter((path) => path.endsWith('.css'));
   ctx.out(

@@ -69,6 +69,8 @@ nothing init                   # detect the project, write nothing.json
 nothing add button             # copy Button and everything it needs
 nothing theme apply editorial  # write the theme stylesheet
 nothing diff                   # what changed locally, what changed upstream
+nothing eject dialog           # take Dialog's source for good, with a record of its origin
+nothing update dialog          # upstream changes since that origin, as a diff
 ```
 
 Components import their primitives and utilities with relative paths, so the copied tree works as is under
@@ -131,6 +133,37 @@ nothing diff button --patch   # plus a unified diff, local -> registry
 nothing diff --json
 ```
 
+For an ejected component, `diff` compares your copy with the origin recorded at eject time (`ejected, unedited`,
+`ejected, edited`, `missing`) and `--patch` shows your edits, origin -> local.
+
+### `nothing eject <component>`
+
+Copies a component's source, styles and types **for good**: `add` never writes them again. It records the origin in
+`nothing.json` (`ejected.<name>`: package, version, file hashes, npm dependencies, licence, what stays linked), keeps
+the origin item in `.nothing/origin/<name>@<version>.json`, writes a licence and origin `NOTICE.md` next to the copy,
+and copies the contract tests when the registry publishes them. The primitives and utilities it imports stay linked:
+installed and managed by `add` and `diff` as usual. Like `add`, it plans everything first and refuses to overwrite
+local changes without `--force`.
+
+```sh
+nothing eject dialog
+nothing diff dialog --patch    # your edits against the origin
+```
+
+### `nothing update [component...]`
+
+Proposes the upstream changes of ejected components since their origin, as a unified diff with project-relative
+paths. It writes nothing unless asked: `--write` applies the changes to files you did not edit and records the new
+origin (it refuses, writing nothing, when a file changed on both sides); `--out <file>` saves the patch for
+`git apply`; `--accept` records the new origin after you merged by hand.
+
+```sh
+nothing update                              # every ejected component
+nothing update dialog --write               # take the update when you did not edit the changed files
+nothing update dialog --out dialog.patch    # then: git apply dialog.patch, resolve, and
+nothing update dialog --accept              # record the new origin
+```
+
 ### `nothing list` and `nothing search <query>`
 
 ```sh
@@ -157,10 +190,11 @@ nothing theme apply editorial
 | `--registry <url\|path>`      | Registry location. A URL or a local directory. Default `https://getnothing.github.io/ui` |
 | `--cwd <dir>`                 | Run as if started in `<dir>`                                                             |
 | `-y, --yes`                   | `init`: accept the defaults                                                              |
-| `--force`                     | `init`: overwrite `nothing.json`; `add`: overwrite modified files                        |
-| `--no-install`                | `add`: do not run the package manager                                                    |
-| `--patch`, `--json`           | `diff`, `list`, `search` output modes                                                    |
-| `--out <path>`                | `theme apply`: stylesheet path                                                           |
+| `--force`                     | `init`: overwrite `nothing.json`; `add`, `eject`: overwrite modified files               |
+| `--no-install`                | `add`, `eject`, `update`: do not run the package manager                                 |
+| `--patch`, `--json`           | `diff`, `list`, `search`, `update` output modes                                          |
+| `--write`, `--accept`         | `update`: apply the changes / record the new origin after a manual merge                 |
+| `--out <path>`                | `theme apply`: stylesheet path; `update`: where to write the patch                       |
 | `-h, --help`, `-v, --version` |                                                                                          |
 
 Exit codes: `0` success, `1` a problem with your input or project (conflicts, unknown component, missing
@@ -183,14 +217,15 @@ Exit codes: `0` success, `1` a problem with your input or project (conflicts, un
 }
 ```
 
-| Field           | Meaning                                                                             |
-| --------------- | ----------------------------------------------------------------------------------- |
-| `registry`      | Where items are read from (URL or directory). `--registry` overrides it for one run |
-| `componentsDir` | Where files are written, relative to the project                                    |
-| `aliases`       | Import aliases of your project, informational (copied files use relative imports)   |
-| `theme`         | The theme last applied                                                              |
-| `installed`     | Registry path to the SHA-256 of the content the CLI last wrote. Commit it           |
-| `items`         | Registry ids installed, so `diff` knows what to compare                             |
+| Field           | Meaning                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `registry`      | Where items are read from (URL or directory). `--registry` overrides it for one run     |
+| `componentsDir` | Where files are written, relative to the project                                        |
+| `aliases`       | Import aliases of your project, informational (copied files use relative imports)       |
+| `theme`         | The theme last applied                                                                  |
+| `installed`     | Registry path to the SHA-256 of the content the CLI last wrote. Commit it               |
+| `items`         | Registry ids installed, so `diff` knows what to compare                                 |
+| `ejected`       | Components taken with `nothing eject`, each with its origin. Commit it with `.nothing/` |
 
 ## 🔄 Updates and local edits
 
@@ -201,6 +236,9 @@ from upstream changes.
 2. `nothing add <component>` updates the files that only changed upstream and skips the unchanged ones.
 3. If a file changed on both sides, `add` stops before writing anything. Read `nothing diff <component> --patch`,
    apply the upstream changes by hand (or copy your edits aside), then run `nothing add <component> --force`.
+
+To own a component outright, `nothing eject` it: `add` stops managing it, `diff` measures your edits against the
+recorded origin, and `nothing update` proposes each new upstream version as a diff instead of writing it.
 
 ## 📡 Offline and local registries
 
@@ -227,7 +265,7 @@ pnpm --filter @getnothing/cli build
 pnpm --filter @getnothing/cli test
 ```
 
-The end-to-end tests run `init`, `add` and `diff` against a temporary project and a generated registry; when the
+The end-to-end tests run `init`, `add`, `diff`, `eject` and `update` against a temporary project and a generated registry; when the
 nothing ui registry is built next to this repository they also run against it.
 
 ## 📂 Project layout
@@ -236,7 +274,8 @@ nothing ui registry is built next to this repository they also run against it.
 cli/
 ├── src/
 │   ├── main.ts, cli.ts     entry point and argument parsing
-│   ├── commands/           init, add, diff, list, search, theme
+│   ├── commands/           init, add, diff, eject, update, list, search, theme
+│   ├── eject.ts, origin.ts the eject rules, the origin of ejected copies and their licence
 │   ├── closure.ts, plan.ts dependency resolution and the write plan
 │   ├── hash.ts, diff.ts    hashes and the three-way comparison
 │   └── detect.ts, pm.ts    project and package-manager detection

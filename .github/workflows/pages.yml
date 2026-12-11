@@ -1,6 +1,9 @@
 name: Pages
+# After every Release run on main, so the site shows the version and changelog that were just published.
 on:
-  push:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 permissions:

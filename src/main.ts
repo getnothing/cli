@@ -5,9 +5,11 @@ import { parseArgs } from 'node:util';
 
 import { add } from './commands/add.ts';
 import { diff } from './commands/diff.ts';
+import { eject } from './commands/eject.ts';
 import { init } from './commands/init.ts';
 import { list } from './commands/list.ts';
 import { themeApply } from './commands/theme.ts';
+import { update } from './commands/update.ts';
 import { CONFIG_FILE, CliError, configPath } from './config.ts';
 import { createContext } from './io.ts';
 import type { Context } from './io.ts';
@@ -27,6 +29,8 @@ Commands
   init                      Detect the project and write ${CONFIG_FILE}
   add <component...>        Copy components (and what they need) into your project
   diff [component...]       Show local edits and upstream changes of installed files
+  eject <component>         Copy a component's source into your project for good, recording its origin
+  update [component...]     Propose upstream changes of ejected components as a diff
   list                      List the components of the registry
   search <query>            Search the components
   theme apply <name>        Write a theme stylesheet and tell how to enable it
@@ -35,11 +39,13 @@ Options
   --registry <url|path>     Registry location (default ${DEFAULT_REGISTRY})
   --cwd <dir>               Run as if started in <dir>
   -y, --yes                 init: accept the defaults, ask nothing
-  --force                   init/add: overwrite ${CONFIG_FILE} / locally modified files
-  --no-install              add: do not install npm dependencies
+  --force                   init/add/eject: overwrite ${CONFIG_FILE} / locally modified files
+  --no-install              add/eject/update: do not install npm dependencies
   --patch                   diff: print a unified diff of each changed file
-  --out <path>              theme apply: where to write the stylesheet
-  --json                    list/search/diff: machine-readable output
+  --write                   update: apply upstream changes to unedited files, record the new origin
+  --accept                  update: record the new origin after merging the patch by hand
+  --out <path>              theme apply: where to write the stylesheet; update: where to write the patch
+  --json                    list/search/diff/update: machine-readable output
   -h, --help                Show this help
   -v, --version             Show the version
 
@@ -47,6 +53,8 @@ Examples
   nothing init --yes
   nothing add button dialog
   nothing diff --patch
+  nothing eject dialog
+  nothing update dialog --out dialog.patch
   nothing theme apply editorial
   nothing --registry ../ui/registry/dist/public list
 `;
@@ -58,6 +66,8 @@ const options = {
   force: { type: 'boolean' },
   'no-install': { type: 'boolean' },
   patch: { type: 'boolean' },
+  write: { type: 'boolean' },
+  accept: { type: 'boolean' },
   out: { type: 'string' },
   json: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
@@ -111,6 +121,18 @@ export async function run(argv: string[], makeContext: (cwd: string) => Context 
         break;
       case 'diff':
         await diff(ctx, await registryOf(), rest, { patch: values.patch ?? false, json: values.json ?? false });
+        break;
+      case 'eject':
+        await eject(ctx, await registryOf(), rest, { force: values.force ?? false, install: !values['no-install'] });
+        break;
+      case 'update':
+        await update(ctx, await registryOf(), rest, {
+          write: values.write ?? false,
+          accept: values.accept ?? false,
+          install: !values['no-install'],
+          out: values.out,
+          json: values.json ?? false,
+        });
         break;
       case 'list':
       case 'ls':

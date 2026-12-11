@@ -6,28 +6,125 @@
   "type": "object",
   "required": ["componentsDir"],
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "registry": {
       "type": "string",
       "description": "Where items are read from: a URL or a directory. Empty means https://ui.getnothing.dev."
     },
-    "componentsDir": { "type": "string", "description": "Where files are written, relative to the project." },
+    "componentsDir": {
+      "type": "string",
+      "description": "Where files are written, relative to the project."
+    },
     "aliases": {
       "type": "object",
       "description": "Import aliases of the project, informational: copied files use relative imports.",
-      "additionalProperties": { "type": "string" }
+      "additionalProperties": {
+        "type": "string"
+      }
     },
-    "theme": { "type": "string", "description": "The theme last applied.", "default": "neutral" },
+    "theme": {
+      "type": "string",
+      "description": "The theme last applied.",
+      "default": "neutral"
+    },
     "installed": {
       "type": "object",
       "description": "Registry path to the SHA-256 of the content the CLI last wrote.",
-      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     },
     "items": {
       "type": "array",
       "description": "Registry ids installed: components, primitive:<name>, util:<name>.",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "uniqueItems": true
+    },
+    "ejected": {
+      "type": "object",
+      "description": "Components extracted with `nothing eject`: the copy is the project's; each entry records its origin.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "package",
+          "version",
+          "registry",
+          "snapshot",
+          "files",
+          "tests",
+          "notice",
+          "noticeHash",
+          "license",
+          "dependencies",
+          "linked"
+        ],
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "Package the source came from, e.g. @getnothing/ui."
+          },
+          "version": {
+            "type": "string",
+            "description": "Version of that package the copy was taken from: what `nothing diff` compares with."
+          },
+          "registry": {
+            "type": "string",
+            "description": "The registry it was read from."
+          },
+          "snapshot": {
+            "type": "string",
+            "description": "Project-relative path of the origin item kept at eject time."
+          },
+          "files": {
+            "type": "object",
+            "description": "Source path (relative to componentsDir) to the SHA-256 of its content at the origin.",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "tests": {
+            "type": "object",
+            "description": "Contract test path to the SHA-256 of its content at the origin.",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "notice": {
+            "type": ["string", "null"],
+            "description": "Path of the licence and origin notice, relative to componentsDir."
+          },
+          "noticeHash": {
+            "type": ["string", "null"],
+            "description": "SHA-256 of the notice nothing wrote: update keeps a notice that was edited since."
+          },
+          "license": {
+            "type": ["string", "null"],
+            "description": "SPDX identifier of the origin licence, or null when the registry did not publish one."
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "npm packages the copy needs."
+          },
+          "linked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "Registry ids the copy imports that stay managed by nothing."
+          }
+        }
+      }
     }
   }
 }

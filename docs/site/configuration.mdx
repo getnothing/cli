@@ -33,6 +33,45 @@ your edits from upstream changes.
 | `theme`         | The theme last applied                                                                 |
 | `installed`     | Registry path to the SHA-256 of the content the CLI last wrote                         |
 | `items`         | Registry ids installed, so `diff` knows what to compare                                |
+| `ejected`       | Components taken with [`nothing eject`](./commands/eject.mdx), with their origin       |
+
+## Ejected components
+
+`nothing eject` adds an entry per component, and keeps the origin item in `.nothing/origin/`. Commit both.
+
+```json
+{
+  "ejected": {
+    "dialog": {
+      "package": "@getnothing/ui",
+      "version": "0.11.1",
+      "registry": "https://ui.getnothing.dev",
+      "snapshot": ".nothing/origin/dialog@0.11.1.json",
+      "files": { "components/dialog/dialog.tsx": "1a0616e0d...", "components/dialog/dialog.css": "853c0523f..." },
+      "tests": {},
+      "notice": "components/dialog/NOTICE.md",
+      "noticeHash": "c7ac329b2...",
+      "license": "MIT",
+      "dependencies": [],
+      "linked": ["primitive:dialog", "util:cx"]
+    }
+  }
+}
+```
+
+| Field          | Meaning                                                                          |
+| -------------- | -------------------------------------------------------------------------------- |
+| `package`      | The package the source came from                                                 |
+| `version`      | The version it was taken from: `nothing diff` compares your copy with it         |
+| `registry`     | The registry it was read from                                                    |
+| `snapshot`     | The origin item, kept in the project because the registry serves only its latest |
+| `files`        | Source path to the SHA-256 of its content at the origin                          |
+| `tests`        | Contract test path to its SHA-256, when the registry publishes contract tests    |
+| `notice`       | The licence and origin notice written next to the copy                           |
+| `noticeHash`   | SHA-256 of that notice as written: `update` keeps it when you edited it          |
+| `license`      | SPDX identifier of the origin licence                                            |
+| `dependencies` | npm packages the copy needs                                                      |
+| `linked`       | Registry items it imports, still installed and managed by `add` and `diff`       |
 
 ## Offline and local registries
 

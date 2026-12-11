@@ -20,6 +20,19 @@ Without a component, it checks everything `nothing.json` lists.
 | `both changed`     | Conflict: review with `--patch`, then merge by hand or `--force`                  |
 | `missing`          | The file was deleted                                                              |
 
+## Ejected components
+
+For a component taken with [`nothing eject`](./eject.mdx), `diff` compares your copy with the **origin** recorded at
+eject time, never with whatever the registry serves today: `--patch` shows your edits, origin to local.
+
+| State               | Meaning                    |
+| ------------------- | -------------------------- |
+| `ejected, unedited` | The file equals its origin |
+| `ejected, edited`   | You edited it              |
+| `missing`           | The file was deleted       |
+
+When the registry serves a newer version, `diff` says so; [`nothing update`](./update.mdx) proposes the changes.
+
 ## Updating a file changed on both sides
 
 1. `nothing diff <component> --patch` prints a unified diff, local to registry.

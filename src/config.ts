@@ -23,7 +23,7 @@ export async function readConfig(cwd: string): Promise<NothingConfig> {
     throw new CliError(`${CONFIG_FILE} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (typeof raw.componentsDir !== 'string') throw new CliError(`${CONFIG_FILE} has no "componentsDir".`);
-  return {
+  const config: NothingConfig = {
     $schema: raw.$schema ?? CONFIG_SCHEMA,
     registry: raw.registry ?? '',
     componentsDir: raw.componentsDir,
@@ -32,15 +32,32 @@ export async function readConfig(cwd: string): Promise<NothingConfig> {
     installed: raw.installed ?? {},
     items: raw.items ?? [],
   };
+  if (raw.ejected && Object.keys(raw.ejected).length > 0) config.ejected = raw.ejected;
+  return config;
 }
 
-/** Writes `nothing.json` with sorted `installed` and `items` so diffs stay small. */
+function sortKeys<T>(record: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(record).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/** Writes `nothing.json` with sorted `installed`, `items` and `ejected` so diffs stay small. */
 export async function writeConfig(cwd: string, config: NothingConfig): Promise<void> {
+  const { ejected, ...rest } = config;
   const sorted: NothingConfig = {
-    ...config,
-    installed: Object.fromEntries(Object.entries(config.installed).sort(([a], [b]) => a.localeCompare(b))),
+    ...rest,
+    installed: sortKeys(config.installed),
     items: [...new Set(config.items)].sort(),
   };
+  if (ejected && Object.keys(ejected).length > 0) {
+    sorted.ejected = sortKeys(
+      Object.fromEntries(
+        Object.entries(ejected).map(([id, entry]) => [
+          id,
+          { ...entry, files: sortKeys(entry.files), tests: sortKeys(entry.tests) },
+        ]),
+      ),
+    );
+  }
   await writeFile(configPath(cwd), `${JSON.stringify(sorted, null, 2)}\n`);
 }
 

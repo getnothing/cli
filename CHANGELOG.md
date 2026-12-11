@@ -1,5 +1,11 @@
 # @getnothing/cli
 
+## 0.2.1
+
+### Patch Changes
+
+- 03a46f1: The default registry is now `https://ui.getnothing.dev` and `nothing init` writes the schema URL `https://cli.getnothing.dev/schema.json`. Existing `nothing.json` files with the old `getnothing.github.io` URLs keep working through GitHub's redirect.
+
 ## 0.2.0
 
 ### Minor Changes
